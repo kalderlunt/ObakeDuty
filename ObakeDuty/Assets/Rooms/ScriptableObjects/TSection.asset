@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: TSection
   m_EditorClassIdentifier: 
   roomName: TSection
-  prefab: {fileID: 0}
+  prefab: {fileID: 2782752802137612748, guid: 6f5eeebfbb0d90d4bba1a0ccf6ca824c, type: 3}
   doorTop: 0
+  doorRight: 1
   doorBottom: 1
   doorLeft: 1
-  doorRight: 1
-  rotationOffset: {x: 0, y: 0}

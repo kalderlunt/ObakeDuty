@@ -10,12 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56fb77488908c6542b1cf61cc2d42f29, type: 3}
-  m_Name: CornerLeft
+  m_Name: Corner
   m_EditorClassIdentifier: 
-  roomName: CornerLeft
-  prefab: {fileID: 0}
+  roomName: Corner
+  prefab: {fileID: 762796216400915177, guid: f104a2b3c43b56143b61a4ae0c0c3116, type: 3}
   doorTop: 0
+  doorRight: 1
   doorBottom: 1
-  doorLeft: 1
-  doorRight: 0
-  rotationOffset: {x: 0, y: 0}
+  doorLeft: 0

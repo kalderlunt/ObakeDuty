@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Cross
   m_EditorClassIdentifier: 
   roomName: Cross
-  prefab: {fileID: 0}
+  prefab: {fileID: 3064231680867732754, guid: 05f84a0dad4878b4c819798846659317, type: 3}
   doorTop: 1
+  doorRight: 1
   doorBottom: 1
   doorLeft: 1
-  doorRight: 1
-  rotationOffset: {x: 0, y: 0}
