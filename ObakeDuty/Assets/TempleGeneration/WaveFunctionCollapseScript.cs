@@ -11,7 +11,7 @@ public class EntropyCell // Can't be a Struct because i need reference semantics
     public bool collapsed => finalRoom != null;
 }
 
-public class WFCTest : MonoBehaviour
+public class WaveFunctionCollapseScript : MonoBehaviour
 {
     public int columns = 7;
     public int rows = 7;
@@ -39,8 +39,8 @@ public class WFCTest : MonoBehaviour
         
         WaveFunctionCollapse();
         
-        //Print result
-        PrintGrid();
+        // //Print result
+        // PrintGrid();
         
         //Instantiate rooms
         GenerateRooms();
@@ -80,7 +80,7 @@ public class WFCTest : MonoBehaviour
                 {
                     Vector3 position = new Vector3(j * 10, -10, i * 10); // assuming each room is 10x10 units
                     Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    Instantiate(cell.finalRoom.prefab, position, rotation);
+                    Instantiate(cell.finalRoom.prefab, position, rotation, transform);
                 }
             }
         }
