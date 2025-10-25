@@ -56,7 +56,5 @@ namespace ServerLink
             
             instanceMaterial.color = newColor;
         }
-        
-        
     }
 }
