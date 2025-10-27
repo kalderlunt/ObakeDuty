@@ -68,7 +68,7 @@ namespace Player
                 return;
             
             Vector2 rotateInput = ctx.ReadValue<Vector2>();
-            playerRotation.ApplyInput(rotateInput);
+            playerRotation.RotateServerRpc(rotateInput);
         }
 
         public void OnJump(InputAction.CallbackContext ctx)

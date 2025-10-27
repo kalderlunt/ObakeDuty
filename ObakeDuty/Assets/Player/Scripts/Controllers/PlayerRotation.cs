@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -18,15 +19,41 @@ namespace Player
             Assert.IsNotNull(cam, $"[FpsCameraController] Pas de Camera sur l’objet {cam.name}");
         }
         
-        private void Update()
+        // ------------------------------------
+        // ----------- SERVER LOGIC -----------
+        // ------------------------------------
+        
+        [ClientRpc]
+        private void RotateServerClientRpc(Vector2 lookInput)
         {
+            // rotation joueur
+            transform.Rotate(Vector3.up * lookInput.x * sensX);
             
+            Debug.Log($"[LOOK][CLT {OwnerClientId}] lookInput=({lookInput.x:0.00},{lookInput.y:0.00})");
+            Debug.Log($"[LOOK][CLT {OwnerClientId}] playerRot=({transform.localEulerAngles.x:0.00},{transform.localEulerAngles.y:0.00},{transform.localEulerAngles.z:0.00})");
+            
+            // rotation caméra
+            float pitch = cam.transform.localEulerAngles.x;
+            
+            if (pitch > 180f)
+                pitch -= 360f; // convert to [-180,180]
+            
+            pitch -= lookInput.y * sensY;
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+            
+            cam.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
         
-        public void ApplyInput(Vector2 lookInput)
+        
+        
+        // --------------------------------------------
+        // ----------- RPCs (Call by owner) -----------
+        // --------------------------------------------
+        
+        [ServerRpc]
+        public void RotateServerRpc(Vector2 lookInput)
         {
-            //float mouseX = lookInput.x * sensX;
-            //float mouseY = lookInput.y * sensY;
+            RotateServerClientRpc(lookInput);
         }
     }
 }

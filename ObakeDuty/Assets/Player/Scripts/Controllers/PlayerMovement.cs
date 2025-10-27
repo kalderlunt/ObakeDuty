@@ -33,9 +33,9 @@ namespace Player
         }
         
         
-        // ------------------------------------
-        // ----------- SERVER LOGIC -----------
-        // ------------------------------------
+        // ---------------------------------------------
+        // ----------- SERVER LOGIC & Client -----------
+        // ---------------------------------------------
         
         private void ApplyMovementServer()
         {
@@ -54,13 +54,31 @@ namespace Player
             if (horiz.sqrMagnitude > 0.0001f)
                 Debug.Log($"[MOVE][SRV {OwnerClientId}] vel=({v.x:0.00},{v.y:0.00},{v.z:0.00}) input={currentMoveInput}");
         }
-
+        
         private bool IsGrounded()
         {
             const float radius = 0.25f;
             const float dist = 0.1f;
             return Physics.SphereCast(transform.position + Vector3.up * 0.2f, radius, Vector3.down,
                 out _, 0.2f + dist, ~0, QueryTriggerInteraction.Ignore);
+        }
+        
+        private void ApplyJumpServer()
+        {
+            if (IsGrounded())
+            {
+                Vector3 v = rb.linearVelocity;
+                v.y = config.jumpForce; // impulse simple
+                rb.linearVelocity = v;
+                Debug.Log("[JUMP] impulse");
+            }
+        }
+        
+        private void OnDrawGizmosSelected()
+        {
+            // ground check
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(transform.position + Vector3.up * 0.2f, 0.25f);
         }
         
         // --------------------------------------------
@@ -76,15 +94,7 @@ namespace Player
         [ServerRpc]
         public void JumpServerRpc()
         {
-            if (IsGrounded())
-            {
-                //rb.AddForce(Vector3.up * config.jumpForce, ForceMode.Impulse);
-                
-                Vector3 v = rb.linearVelocity;
-                v.y = config.jumpForce; // impulse simple
-                rb.linearVelocity = v;
-                Debug.Log("[JUMP] impulse");
-            }
+            ApplyJumpServer();
         }
 
         
