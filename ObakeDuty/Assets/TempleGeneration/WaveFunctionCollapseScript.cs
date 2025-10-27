@@ -1,50 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class EntropyCell // Can't be a Struct because i need reference semantics
-{
-    public Vector2Int position;
-    public Vector2 rotationOffset = Vector2.zero;
-    public SO_Room finalRoom;
-    public List<SO_Room> possibleRooms;
-    
-    public bool collapsed => finalRoom != null;
-}
-
 public class WaveFunctionCollapseScript : MonoBehaviour
 {
-    public int columns = 7;
-    public int rows = 7;
+    public int columns;
+    public int rows;
     public List<SO_Room> rooms = new List<SO_Room>();
     
     private List<List<EntropyCell>> entropyGrid = new();
     private List<EntropyCell> nextCollapse = new();
-
-    public void Start()
-    {
-        for (int i = 0; i < rows; i++)
-        {
-            entropyGrid.Add(new List<EntropyCell>());
-            for (int j = 0; j < columns; j++)
-            {
-                EntropyCell cell = new EntropyCell
-                {
-                    position = new Vector2Int(j, i),
-                    finalRoom = null,
-                    possibleRooms = new List<SO_Room>(rooms)
-                };
-                entropyGrid[i].Add(cell);
-            }
-        }
-        
-        WaveFunctionCollapse();
-        
-        // //Print result
-        // PrintGrid();
-        
-        //Instantiate rooms
-        GenerateRooms();
-    }
     
     private void PrintGrid()
     {
@@ -69,35 +33,17 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         Debug.Log(text);
     }
     
-    private void GenerateRooms()
-    {
-        for (int i = 0; i < rows; i++)
-        {
-            for (int j = 0; j < columns; j++)
-            {
-                EntropyCell cell = entropyGrid[i][j];
-                if (cell.collapsed && cell.finalRoom.prefab != null)
-                {
-                    Vector3 position = new Vector3(j * 10, -10, i * 10); // assuming each room is 10x10 units
-                    Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    Instantiate(cell.finalRoom.prefab, position, rotation, transform);
-                }
-            }
-        }
-    }
-
     
     /// <summary>
     /// Uses wave function collapse algorithm to generate a grid of rooms
     /// </summary>
-    /// <param name="reset">if the grid should be reset</param>
-    private void WaveFunctionCollapse(bool reset = true)
+    public List<List<EntropyCell>> WaveFunctionCollapse(List<List<EntropyCell>> Grid = null)
     {
         nextCollapse.Clear();
         
-        if (reset)
+        if (Grid == null)
         {
-            ResetGrid();
+            entropyGrid = InitializeEmptyGrid(rows, columns);
             
             //entrance
             entropyGrid[0][(columns-1) / 2].finalRoom = rooms[0];
@@ -105,6 +51,9 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         }
         else // if not reset, get every collapsed cell and update its neighbors
         {
+            entropyGrid = Grid;
+            //entrance
+            entropyGrid[0][(columns-1) / 2].finalRoom = rooms[0];
             for (int i = 0; i < rows; i++)
             {
                 for (int j = 0; j < columns; j++)
@@ -146,19 +95,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         {
             Debug.LogError("Max iterations reached in WaveFunctionCollapse, possible infinite loop");
         }
-    }
-
-    private void ResetGrid()
-    {
-        for (int i = 0; i < rows; i++)
-        {
-            for (int j = 0; j < columns; j++)
-            {
-                EntropyCell cell = entropyGrid[i][j];
-                cell.finalRoom = null;
-                cell.possibleRooms = new List<SO_Room>(rooms);
-            }
-        }
+        return entropyGrid;
     }
     
     /// <summary>
@@ -167,10 +104,13 @@ public class WaveFunctionCollapseScript : MonoBehaviour
     /// <param name="cell"></param>
     private void CollapseCell(EntropyCell cell)
     {
-        if (cell.collapsed || cell.possibleRooms.Count == 0) return;
+        if (cell.collapsed || cell.possibleRooms.Count == 0)
+        {
+            Debug.Log("Already collapsed or no possible rooms for cell at " + cell.position);
+            return;
+        }
         
         //find the orientation that fits with neighbors
-        byte neighborsDoorHash = GetNeighborsDoorHash(cell);
         bool found = false;
         SO_Room resultRoom = null;
 
@@ -189,7 +129,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
                     rotatedDoorHash = (byte)(((rotatedDoorHash & 1) << 3) | (rotatedDoorHash >> 1)); //rotate bits to the right
                 }
                 
-                if ((rotatedDoorHash & neighborsDoorHash) == neighborsDoorHash) // all neighbor doors are matched (can have more doors)
+                if ((rotatedDoorHash & cell.doorsHash) == cell.doorsHash) // all neighbor doors are matched (can have more doors)
                 {
                     //this room can fit with this rotation
                     cell.rotationOffset = new Vector2Int(0, i);
@@ -202,7 +142,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
             cell.possibleRooms.Remove(resultRoom); //remove room if it doesn't fit
         }
         
-        if (!found || resultRoom == null)
+        if (!found)
         {
             Debug.LogError("Collapse Failed: No possible rooms for cell at " + cell.position + " after checking rotations");
             return;
@@ -277,38 +217,8 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         //filter rooms with less doors than neighbors
         cell.possibleRooms.RemoveAll(r => r.nbDoors < neighborsDoors);
         
-        
-        // Should work without this, but leaving it commented for now
-        /*
-        //filter rooms that don't have doors where neighbors have doors (check rotation)
-        byte neighborsDoorHash = GetNeighborsDoorHash(cell);
-        List<SO_Room> remaining = new List<SO_Room>();
-        
-        for (int i = 0; i < 360; i += 90) //check every rotation
-        {
-            foreach (SO_Room room in cell.possibleRooms)
-            {
-                if (remaining.Contains(room)) continue; //already added
-                
-                byte rotatedDoorHash = room.doorsHash;
-                
-                //rotate door hash
-                int rotations = i / 90;
-                for (int r = 0; r < rotations; r++)
-                {
-                    rotatedDoorHash = (byte)(((rotatedDoorHash & 1) << 3) | (rotatedDoorHash >> 1)); //rotate bits to the right
-                }
-                if ((rotatedDoorHash & neighborsDoorHash) == neighborsDoorHash) // all neighbor doors are matched (can have more doors)
-                {
-                    //this room can fit with this rotation
-                    remaining.Add(room);
-                    break;
-                }
-            }
-        }
-        
-        cell.possibleRooms = remaining;
-        */
+        //Update cell doors based on neighbors
+        cell.doorsHash = GetNeighborsDoorHash(cell);
         
         if (!nextCollapse.Contains(cell))
         {
@@ -359,5 +269,107 @@ public class WaveFunctionCollapseScript : MonoBehaviour
             if (!neighbor.collapsed)
                 UpdatePosibleRooms(neighbor);
         }
+    }
+
+    public List<List<EntropyCell>> InitializeEmptyGrid(int rows, int columns)
+    {
+        List<List<EntropyCell>> grid = new List<List<EntropyCell>>();
+        for (int i = 0; i < rows; i++)
+        {
+            grid.Add(new List<EntropyCell>());
+            for (int j = 0; j < columns; j++)
+            {
+                EntropyCell cell = new EntropyCell
+                {
+                    position = new Vector2Int(j, i),
+                    finalRoom = null,
+                    possibleRooms = new List<SO_Room>(rooms),
+                    doorsHash = 0
+                };
+                grid[i].Add(cell);
+            }
+        }
+        return grid;
+    }
+    
+    public List<List<EntropyCell>> ForcePathsRooms(List<List<EntropyCell>> grid, List<List<(int,int)>> paths)
+    {
+        foreach (List<(int row, int column)> path in paths)// first pass to add doors to tiles in paths
+        {
+            Stack<(int,int)> tempPath = new Stack<(int, int)>(path);
+            
+            (int previousRow, int previousColumn) = tempPath.Pop();
+            (int currentRow, int currentColumn) = tempPath.Pop();
+            (int nextRow, int nextColumn) = tempPath.Pop();
+            
+            for (int i = 1; i < path.Count - 1; i++)
+            {
+                EntropyCell cell = grid[currentRow][currentColumn];
+                
+                //determine direction from previous to current
+                if (currentRow > previousRow) // came from bottom
+                {
+                    cell.AddDoor(1); // add top door
+                }
+                else if (currentColumn > previousColumn) // came from left
+                {
+                    cell.AddDoor(2); // add right door
+                }
+                else if (currentRow < previousRow) // came from top
+                {
+                    cell.AddDoor(4); // add bottom door
+                }
+                else if (currentColumn < previousColumn) // came from right
+                {
+                    cell.AddDoor(8); // add left door
+                }
+                
+                //determine direction from current to next
+                if (nextRow > currentRow) // going to top
+                {
+                    cell.AddDoor(1); // add top door
+                }
+                else if (nextColumn > currentColumn) // going to right
+                {
+                    cell.AddDoor(2); // add right door
+                }
+                else if (nextRow < currentRow) // going to bottom
+                {
+                    cell.AddDoor(4); // add bottom door
+                }
+                else if (nextColumn < currentColumn) // going to left
+                {
+                    cell.AddDoor(8); // add left door
+                }
+
+                (previousRow, previousColumn) = (currentRow, currentColumn);
+                (currentRow, currentColumn) = (nextRow, nextColumn);
+                
+                if (i < path.Count - 2)
+                {
+                    (nextRow, nextColumn) = tempPath.Pop();
+                }
+            }
+        }
+        
+        foreach (List<(int row, int column)> path in paths)// second pass to collapse cells in paths
+        {
+            Stack<(int,int)> tempPath = new Stack<(int,int)>(path);
+            while (tempPath.Count > 0)
+            {
+                (int row, int column) = tempPath.Pop();
+                EntropyCell cell = grid[row][column];
+                CollapseCell(cell);
+            }
+            
+            for (int i = 0; i < path.Count; i++)
+            {
+                (int row, int column) = path[i];
+                EntropyCell cell = grid[row][column];
+                Debug.Log(cell.position.x + " " + cell.position.y + " " + cell.finalRoom);
+            }
+        }
+
+        return grid;
     }
 }
