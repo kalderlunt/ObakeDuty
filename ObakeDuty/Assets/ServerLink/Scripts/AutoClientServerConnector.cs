@@ -61,5 +61,23 @@ namespace ServerLink
         }
         
         
+        /*void Start()
+        {
+            Debug.Log($"AutoClientServerConnector starting (batch={Application.isBatchMode}, pid={Process.GetCurrentProcess().Id})");
+            
+            // Si la build est lancée en batchmode (headless), on ne démarre pas le client.
+            if (Application.isBatchMode)
+            {
+                NetworkManager.Singleton.StartServer();
+                Debug.Log("AutoClientServerConnector started");
+            }
+            else
+            {
+                UnityTransport transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
+                transport.SetConnectionData(serverIP, port);
+                NetworkManager.Singleton.StartClient();
+                Debug.Log("AutoClientServerConnector started (client)");
+            }
+        }*/
     }
 }
