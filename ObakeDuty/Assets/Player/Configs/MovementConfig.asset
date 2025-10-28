@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: MovementConfig
   m_EditorClassIdentifier: 
   moveSpeed: 5
-  rotationSpeed: 720
-  gravity: -9.81
+  multiplierSprint: 1.65
+  mass: 60
   jumpForce: 6

@@ -7,11 +7,14 @@ namespace Player
     public class PlayerMovement : PlayerController
     {
         [SerializeField] private MovementConfig config;
-
+        [SerializeField] private CapsuleCollider transformCollider;
+        [SerializeField] float distToGround = 0.1f;
+        
+        
         private Rigidbody rb;
         private bool isSprinting = false; 
+        private bool isMoving = false;
         private Vector2 currentMoveInput = Vector2.zero;
-        
         
         
         public void Start()
@@ -24,12 +27,12 @@ namespace Player
             rb = rigidbody;
         }
         
-        private void FixedUpdate()
+        private void Update()
         {
             if (!IsServer)
                 return;
             
-            ApplyMovementServer();
+            ApplyMovement();
         }
         
         
@@ -37,15 +40,15 @@ namespace Player
         // ----------- SERVER LOGIC & Client -----------
         // ---------------------------------------------
         
-        private void ApplyMovementServer()
+        private void ApplyMovement()
         {
             // direction 2D -> espace monde (X,Z)
             Vector3 inputDir = (transform.right * currentMoveInput.x + transform.forward * currentMoveInput.y);
+            
             float speed = isSprinting ? config.moveSpeed * config.multiplierSprint : config.moveSpeed;
 
-            Vector3 horiz = inputDir.sqrMagnitude > 0.001f ? inputDir.normalized * speed : Vector3.zero;
-
-            // conserve la vitesse verticale actuelle (gravité gérée par Rigidbody si Use Gravity = ON)
+            Vector3 horiz = inputDir.sqrMagnitude > 0.001f ? inputDir.normalized * (speed * 100 * Time.deltaTime) : Vector3.zero;
+            
             Vector3 v = rb.linearVelocity;
             v.x = horiz.x;
             v.z = horiz.z;
@@ -57,13 +60,10 @@ namespace Player
         
         private bool IsGrounded()
         {
-            const float radius = 0.25f;
-            const float dist = 0.1f;
-            return Physics.SphereCast(transform.position + Vector3.up * 0.2f, radius, Vector3.down,
-                out _, 0.2f + dist, ~0, QueryTriggerInteraction.Ignore);
+            return Physics.Raycast(transform.position, Vector3.down, transformCollider.height * 0.5f + distToGround, ~0, QueryTriggerInteraction.Ignore);
         }
         
-        private void ApplyJumpServer()
+        private void ApplyJump()
         {
             if (IsGrounded())
             {
@@ -74,32 +74,33 @@ namespace Player
             }
         }
         
-        private void OnDrawGizmosSelected()
+        private void OnDrawGizmos()
         {
             // ground check
             Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(transform.position + Vector3.up * 0.2f, 0.25f);
+            
+            Gizmos.DrawRay(transform.position, Vector3.down * (transformCollider.height * 0.5f + distToGround));
         }
         
         // --------------------------------------------
         // ----------- RPCs (Call by owner) -----------
         // --------------------------------------------
         
-        [ServerRpc]
-        public void MoveServerRpc(Vector2 moveInput)
+        public void Move(Vector2 moveInput, bool isMovingInput)
         {
             currentMoveInput = moveInput;
-        }
-        
-        [ServerRpc]
-        public void JumpServerRpc()
-        {
-            ApplyJumpServer();
-        }
+            isMoving = isMovingInput;
+            Debug.Log($"Input Move=({moveInput.x:0.00},{moveInput.y:0.00}), isMoving={isMovingInput}");
 
+            ApplyMovement();
+        }
         
-        [ServerRpc]
-        public void SetSprintingServerRpc(bool sprinting)
+        public void Jump()
+        {
+            ApplyJump();
+        }
+        
+        public void SetSprinting(bool sprinting)
         {
             isSprinting = sprinting;
         }

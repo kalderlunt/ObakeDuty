@@ -59,7 +59,10 @@ namespace Player
                 return;
             
             direction = ctx.ReadValue<Vector2>();
-            playerMovement.MoveServerRpc(direction);
+            playerMovement.Move(direction, true);
+            
+            if (ctx.canceled)
+                playerMovement.Move(direction, false);
         }
 
         public void OnRotate(InputAction.CallbackContext ctx)
@@ -68,7 +71,7 @@ namespace Player
                 return;
             
             Vector2 rotateInput = ctx.ReadValue<Vector2>();
-            playerRotation.RotateServerRpc(rotateInput);
+            playerRotation.Rotate(rotateInput);
         }
 
         public void OnJump(InputAction.CallbackContext ctx)
@@ -78,7 +81,7 @@ namespace Player
 
             if (ctx.performed)
             {
-                playerMovement.JumpServerRpc();
+                playerMovement.Jump();
             }
         }
         
@@ -89,11 +92,11 @@ namespace Player
             
             if (ctx.started)
             {
-                playerMovement.SetSprintingServerRpc(true);
+                playerMovement.SetSprinting(true);
             }
             else if (ctx.canceled)
             {
-                playerMovement.SetSprintingServerRpc(false);
+                playerMovement.SetSprinting(false);
             }
         }
     }
