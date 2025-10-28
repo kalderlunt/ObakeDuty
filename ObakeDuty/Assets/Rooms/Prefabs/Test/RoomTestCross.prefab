@@ -584,6 +584,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 481931441614776574}
+  - component: {fileID: 2681806855920409640}
   m_Layer: 0
   m_Name: RoomTestCross
   m_TagString: Untagged
@@ -608,6 +609,27 @@ Transform:
   - {fileID: 1351979357351541069}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2681806855920409640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3064231680867732754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507e5da0404fb8445b5f28cc883a4abe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cell:
+    position: {x: 0, y: 0}
+    rotationOffset: {x: 0, y: 0}
+    finalRoom: {fileID: 0}
+    possibleRooms: []
+    doorTop: 0
+    doorRight: 0
+    doorBottom: 0
+    doorLeft: 0
 --- !u!1 &3732988165392028166
 GameObject:
   m_ObjectHideFlags: 0

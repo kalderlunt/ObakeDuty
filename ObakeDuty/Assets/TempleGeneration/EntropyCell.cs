@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[Serializable]
 public class EntropyCell // Can't be a Struct because i need reference semantics
 {
     public Vector2Int position;
@@ -30,14 +32,8 @@ public class EntropyCell // Can't be a Struct because i need reference semantics
             doorLeft = (value & 8) != 0;
         }
     }
-
-    public void AddDoor(byte hash)
-    {
-        doorTop = doorTop || (hash & 1) != 0;
-        doorRight = doorRight || (hash & 2) != 0;
-        doorBottom = doorBottom || (hash & 4) != 0;
-        doorLeft = doorLeft || (hash & 8) != 0;
-    }
+    
+    public bool isArtefactRoom = false;
     
     public bool collapsed => finalRoom != null;
 }

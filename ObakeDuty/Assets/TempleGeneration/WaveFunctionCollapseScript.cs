@@ -6,6 +6,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
     public int columns;
     public int rows;
     public List<SO_Room> rooms = new List<SO_Room>();
+    public SO_Room artefactRoom;
     
     private List<List<EntropyCell>> entropyGrid = new();
     private List<EntropyCell> nextCollapse = new();
@@ -106,40 +107,76 @@ public class WaveFunctionCollapseScript : MonoBehaviour
     {
         if (cell.collapsed || cell.possibleRooms.Count == 0)
         {
-            Debug.Log("Already collapsed or no possible rooms for cell at " + cell.position);
             return;
         }
+        
+        //filter rooms with less doors than neighbors (calculate number of doors from doorsHash)
+        int neighborsDoors = (cell.doorsHash & 1) + ((cell.doorsHash & 2) >> 1) + ((cell.doorsHash & 4) >> 2) + ((cell.doorsHash & 8) >> 3);
+        cell.possibleRooms.RemoveAll(r => r.nbDoors < neighborsDoors);
         
         //find the orientation that fits with neighbors
         bool found = false;
         SO_Room resultRoom = null;
 
-        for (int _ = 0; _ < cell.possibleRooms.Count; _++)
+        if (cell.isArtefactRoom)
         {
-            resultRoom = cell.possibleRooms[Random.Range(0, cell.possibleRooms.Count)];
-            
+            resultRoom = artefactRoom;
             for (int i = 0; i < 360; i += 90) //check every rotation
             {
                 byte rotatedDoorHash = resultRoom.doorsHash;
-                
+
                 //rotate door hash
                 int rotations = i / 90;
                 for (int r = 0; r < rotations; r++)
                 {
-                    rotatedDoorHash = (byte)(((rotatedDoorHash & 1) << 3) | (rotatedDoorHash >> 1)); //rotate bits to the right
+                    rotatedDoorHash =
+                        (byte)(((rotatedDoorHash & 1) << 3) | (rotatedDoorHash >> 1)); //rotate bits to the right
                 }
-                
-                if ((rotatedDoorHash & cell.doorsHash) == cell.doorsHash) // all neighbor doors are matched (can have more doors)
+
+                if ((rotatedDoorHash & cell.doorsHash) ==
+                    cell.doorsHash) // all neighbor doors are matched (can have more doors)
                 {
                     //this room can fit with this rotation
-                    cell.rotationOffset = new Vector2Int(0, i);
+                    cell.rotationOffset = new Vector2Int(0, -i);
+                    cell.doorsHash = rotatedDoorHash;
                     found = true;
                     break;
                 }
             }
-            if (found) break;
-            
-            cell.possibleRooms.Remove(resultRoom); //remove room if it doesn't fit
+        }
+        else
+        {
+            for (int _ = 0; _ < cell.possibleRooms.Count; _++)
+            {
+                resultRoom = cell.possibleRooms[Random.Range(0, cell.possibleRooms.Count)];
+
+                for (int i = 0; i < 360; i += 90) //check every rotation
+                {
+                    byte rotatedDoorHash = resultRoom.doorsHash;
+
+                    //rotate door hash
+                    int rotations = i / 90;
+                    for (int r = 0; r < rotations; r++)
+                    {
+                        rotatedDoorHash =
+                            (byte)(((rotatedDoorHash & 1) << 3) | (rotatedDoorHash >> 1)); //rotate bits to the right
+                    }
+
+                    if ((rotatedDoorHash & cell.doorsHash) ==
+                        cell.doorsHash) // all neighbor doors are matched (can have more doors)
+                    {
+                        //this room can fit with this rotation
+                        cell.rotationOffset = new Vector2Int(0, -i);
+                        cell.doorsHash = rotatedDoorHash;
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (found) break;
+
+                cell.possibleRooms.Remove(resultRoom); //remove room if it doesn't fit
+            }
         }
         
         if (!found)
@@ -160,22 +197,22 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         //top
         if (pos.y < rows - 2 && entropyGrid[pos.y + 1][pos.x].collapsed)
         {
-            doors += entropyGrid[pos.y + 1][pos.x].finalRoom.doorBottom ? 1 : 0;
+            doors += entropyGrid[pos.y + 1][pos.x].doorBottom ? 1 : 0;
         }
         //bottom
         if (pos.y > 0 && entropyGrid[pos.y - 1][pos.x].collapsed)
         {
-            doors += entropyGrid[pos.y - 1][pos.x].finalRoom.doorTop ? 1 : 0;
+            doors += entropyGrid[pos.y - 1][pos.x].doorTop ? 1 : 0;
         }
         //left
         if (pos.x > 0 && entropyGrid[pos.y][pos.x - 1].collapsed)
         {
-            doors += entropyGrid[pos.y][pos.x - 1].finalRoom.doorRight ? 1 : 0;
+            doors += entropyGrid[pos.y][pos.x - 1].doorRight ? 1 : 0;
         }
         //right
         if (pos.x < columns - 2 && entropyGrid[pos.y][pos.x + 1].collapsed)
         {
-            doors += entropyGrid[pos.y][pos.x + 1].finalRoom.doorLeft ? 1 : 0;
+            doors += entropyGrid[pos.y][pos.x + 1].doorLeft ? 1 : 0;
         }
 
         return doors;
@@ -188,22 +225,22 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         //top
         if (pos.y < rows - 1 && entropyGrid[pos.y + 1][pos.x].collapsed)
         {
-            doors |= (byte)(entropyGrid[pos.y + 1][pos.x].finalRoom.doorBottom ? 1 : 0);
-        }
-        //bottom
-        if (pos.y > 0 && entropyGrid[pos.y - 1][pos.x].collapsed)
-        {
-            doors |= (byte)(entropyGrid[pos.y - 1][pos.x].finalRoom.doorTop ? 4 : 0);
-        }
-        //left
-        if (pos.x > 0 && entropyGrid[pos.y][pos.x - 1].collapsed)
-        {
-            doors |= (byte)(entropyGrid[pos.y][pos.x - 1].finalRoom.doorRight ? 8 : 0);
+            doors |= (byte)(entropyGrid[pos.y + 1][pos.x].doorBottom ? 1 : 0);
         }
         //right
         if (pos.x < columns - 1 && entropyGrid[pos.y][pos.x + 1].collapsed)
         {
-            doors |= (byte)(entropyGrid[pos.y][pos.x + 1].finalRoom.doorLeft ? 2 : 0);
+            doors |= (byte)(entropyGrid[pos.y][pos.x + 1].doorLeft ? 2 : 0);
+        }
+        //bottom
+        if (pos.y > 0 && entropyGrid[pos.y - 1][pos.x].collapsed)
+        {
+            doors |= (byte)(entropyGrid[pos.y - 1][pos.x].doorTop ? 4 : 0);
+        }
+        //left
+        if (pos.x > 0 && entropyGrid[pos.y][pos.x - 1].collapsed)
+        {
+            doors |= (byte)(entropyGrid[pos.y][pos.x - 1].doorRight ? 8 : 0);
         }
 
         return doors;
@@ -249,25 +286,37 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         {
             neighbor = entropyGrid[cell.position.y + 1][cell.position.x];
             if (!neighbor.collapsed)
+            {
+                neighbor.doorBottom = true;
                 UpdatePosibleRooms(neighbor);
+            }
         }
         if (cell.position.y > 0) // Bottom neighbor
         {
             neighbor = entropyGrid[cell.position.y - 1][cell.position.x];
             if (!neighbor.collapsed)
+            {
+                neighbor.doorTop = true;
                 UpdatePosibleRooms(neighbor);
+            }
         }
         if (cell.position.x < columns - 1) // Right neighbor
         {
             neighbor = entropyGrid[cell.position.y][cell.position.x + 1];
             if (!neighbor.collapsed)
+            {
+                neighbor.doorLeft = true;
                 UpdatePosibleRooms(neighbor);
+            }
         }
         if (cell.position.x > 0) // Left neighbor
         {                
             neighbor = entropyGrid[cell.position.y][cell.position.x - 1];
             if (!neighbor.collapsed)
+            {
+                neighbor.doorRight = true;
                 UpdatePosibleRooms(neighbor);
+            }
         }
     }
 
@@ -298,54 +347,60 @@ public class WaveFunctionCollapseScript : MonoBehaviour
         {
             Stack<(int,int)> tempPath = new Stack<(int, int)>(path);
             
-            (int previousRow, int previousColumn) = tempPath.Pop();
+            (int previousRow, int previousColumn) = (-1,-1);
             (int currentRow, int currentColumn) = tempPath.Pop();
             (int nextRow, int nextColumn) = tempPath.Pop();
             
-            for (int i = 1; i < path.Count - 1; i++)
+            for (int i = 0; i < path.Count; i++)
             {
                 EntropyCell cell = grid[currentRow][currentColumn];
-                
-                //determine direction from previous to current
-                if (currentRow > previousRow) // came from bottom
+
+                if (i != 0)
                 {
-                    cell.AddDoor(1); // add top door
+                    //determine direction from previous to current
+                    if (previousRow > currentRow) // came from top
+                    {
+                        cell.doorTop = true; // add top door
+                    }
+                    else if (previousColumn > currentColumn) // came from right
+                    {
+                        cell.doorRight = true; // add right door
+                    }
+                    else if (previousRow < currentRow) // came from bottom
+                    {
+                        cell.doorBottom = true; // add bottom door
+                    }
+                    else if (previousColumn < currentColumn) // came from left
+                    {
+                        cell.doorLeft = true; // add left door
+                    }
                 }
-                else if (currentColumn > previousColumn) // came from left
-                {
-                    cell.AddDoor(2); // add right door
-                }
-                else if (currentRow < previousRow) // came from top
-                {
-                    cell.AddDoor(4); // add bottom door
-                }
-                else if (currentColumn < previousColumn) // came from right
-                {
-                    cell.AddDoor(8); // add left door
-                }
+
+                if (i == path.Count - 1) break; // Skips the check for next because it's the end
                 
                 //determine direction from current to next
                 if (nextRow > currentRow) // going to top
                 {
-                    cell.AddDoor(1); // add top door
+                    cell.doorTop = true; // add top door
                 }
                 else if (nextColumn > currentColumn) // going to right
                 {
-                    cell.AddDoor(2); // add right door
+                    cell.doorRight = true; // add right door
                 }
                 else if (nextRow < currentRow) // going to bottom
                 {
-                    cell.AddDoor(4); // add bottom door
+                    cell.doorBottom = true; // add bottom door
                 }
                 else if (nextColumn < currentColumn) // going to left
                 {
-                    cell.AddDoor(8); // add left door
+                    cell.doorLeft = true; // add left door
                 }
-
+                
+                
                 (previousRow, previousColumn) = (currentRow, currentColumn);
                 (currentRow, currentColumn) = (nextRow, nextColumn);
                 
-                if (i < path.Count - 2)
+                if (i < path.Count - 2) //Sanity check, but skip the last one and others if an error occurs
                 {
                     (nextRow, nextColumn) = tempPath.Pop();
                 }
@@ -360,13 +415,6 @@ public class WaveFunctionCollapseScript : MonoBehaviour
                 (int row, int column) = tempPath.Pop();
                 EntropyCell cell = grid[row][column];
                 CollapseCell(cell);
-            }
-            
-            for (int i = 0; i < path.Count; i++)
-            {
-                (int row, int column) = path[i];
-                EntropyCell cell = grid[row][column];
-                Debug.Log(cell.position.x + " " + cell.position.y + " " + cell.finalRoom);
             }
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -24,12 +25,13 @@ public class TempleGenerator : MonoBehaviour
     {
         if (wfcScript == null) return;
 
+        wfcScript.rows = rows;
+        wfcScript.columns = columns;
+        
         templeGrid = wfcScript.InitializeEmptyGrid(rows, columns);
         
         templeGrid = GenerateArtefactsRoom(templeGrid);
         
-        wfcScript.rows = rows;
-        wfcScript.columns = columns;
         templeGrid = wfcScript.WaveFunctionCollapse(templeGrid);
         GenerateRooms();
     }
@@ -53,8 +55,8 @@ public class TempleGenerator : MonoBehaviour
             for (int i = 0; i < distanceFromBegin; i++)
             {
                 List<(int,int)> possibleNextSteps = new();
-                int currentRow = queue[queue.Count - 1].Item1;;
-                int currentColumn = queue[queue.Count - 1].Item2;
+                int currentRow = queue[^1].Item1;;
+                int currentColumn = queue[^1].Item2;
                 int[] dRows = { -1, 1, 0, 0 };
                 int[] dCols = { 0, 0, -1, 1 };
                 
@@ -82,7 +84,12 @@ public class TempleGenerator : MonoBehaviour
                 queue.Add((nextRow, nextColumn));
                 maxWeight++;
             }
-            
+
+            while (paths.Any(q => q[^1] == queue[^1]))
+            {
+                queue.RemoveAt(queue.Count - 1);
+            }
+            grid[queue[^1].Item1][queue[^1].Item2].isArtefactRoom = true;
             paths.Add(queue);
         }
         
@@ -147,7 +154,12 @@ public class TempleGenerator : MonoBehaviour
                 {
                     Vector3 position = new Vector3(j * 10, -10, i * 10); // assuming each room is 10x10 units
                     Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    Instantiate(cell.finalRoom.prefab, position, rotation, transform);
+                    GameObject room = Instantiate(cell.finalRoom.prefab, position, rotation, transform);
+                    RoomScript roomScript = room.GetComponent<RoomScript>();
+                    if (roomScript)
+                    {
+                        roomScript.cell = cell;
+                    }
                 }
             }
         }

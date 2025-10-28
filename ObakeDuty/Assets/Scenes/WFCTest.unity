@@ -371,6 +371,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 99902fc5630d98c43bff2eb312461200, type: 2}
   - {fileID: 11400000, guid: da84174d378c5654795fb1ad010e5012, type: 2}
   - {fileID: 11400000, guid: 156b981364f170e4983cb8c8fed4f26b, type: 2}
+  artefactRoom: {fileID: 11400000, guid: e433288820485d8419054ee42eac82f8, type: 2}
 --- !u!4 &1380731352
 Transform:
   m_ObjectHideFlags: 0
@@ -398,6 +399,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bb6a4d0d2f346a4e81dc9ed9d6451eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  rows: 7
+  columns: 7
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

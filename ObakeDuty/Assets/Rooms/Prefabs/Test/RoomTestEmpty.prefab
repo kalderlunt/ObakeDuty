@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2825880469558012349}
   - component: {fileID: 5742112531957988651}
   - component: {fileID: 2619631006901337202}
+  - component: {fileID: 2032633207606904774}
   m_Layer: 0
   m_Name: RoomTestEmpty
   m_TagString: Untagged
@@ -108,3 +109,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2032633207606904774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1049493507836302232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507e5da0404fb8445b5f28cc883a4abe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cell:
+    position: {x: 0, y: 0}
+    rotationOffset: {x: 0, y: 0}
+    finalRoom: {fileID: 0}
+    possibleRooms: []
+    doorTop: 0
+    doorRight: 0
+    doorBottom: 0
+    doorLeft: 0

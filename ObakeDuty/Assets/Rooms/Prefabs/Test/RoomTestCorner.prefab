@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4946231564470954811}
+  - component: {fileID: 359487892669134337}
   m_Layer: 0
   m_Name: RoomTestCorner
   m_TagString: Untagged
@@ -33,6 +34,27 @@ Transform:
   - {fileID: 2597984877286707328}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &359487892669134337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 762796216400915177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507e5da0404fb8445b5f28cc883a4abe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cell:
+    position: {x: 0, y: 0}
+    rotationOffset: {x: 0, y: 0}
+    finalRoom: {fileID: 0}
+    possibleRooms: []
+    doorTop: 0
+    doorRight: 0
+    doorBottom: 0
+    doorLeft: 0
 --- !u!1 &2493922653759878897
 GameObject:
   m_ObjectHideFlags: 0
