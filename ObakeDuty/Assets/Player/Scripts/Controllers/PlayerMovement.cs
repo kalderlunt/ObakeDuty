@@ -1,4 +1,3 @@
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Assertions;
 
@@ -29,7 +28,7 @@ namespace Player
         
         private void Update()
         {
-            if (!IsServer)
+            if (!IsOwner)
                 return;
             
             ApplyMovement();

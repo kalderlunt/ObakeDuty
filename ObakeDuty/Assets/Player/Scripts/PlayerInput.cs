@@ -15,6 +15,7 @@ namespace Player
         
         private PlayerMovement playerMovement;
         private PlayerRotation playerRotation;
+        private UnityEngine.InputSystem.PlayerInput playerInput;
         
         
         private void Awake()
@@ -31,10 +32,19 @@ namespace Player
             
             playerRotation = GetComponent<PlayerRotation>();
             
+            playerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
+            
             
             Assert.IsNotNull(rb, $"[PlayerInput] Pas de Rigidbody sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerMovement, $"[PlayerInput] Pas de PlayerMovement sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerRotation, $"[PlayerInput] Pas de PlayerRotation sur l’objet {name} NetId={NetworkObjectId}");
+            
+            Assert.IsNotNull(playerInput, $"[PlayerInput] Pas de PlayerInput sur l’objet {name} NetId={NetworkObjectId}");
+            
+            
+            playerInput.neverAutoSwitchControlSchemes = true;
+            playerInput.DeactivateInput();
+            playerInput.enabled = false;
         }
         
         public override void OnNetworkSpawn()
@@ -45,11 +55,32 @@ namespace Player
             {
                 rb.isKinematic = false;
                 Debug.Log($"[INPUT] Actif (Owner). Obj={name} NetId={NetworkObjectId}");
+                
+                if (playerInput != null)
+                {
+                    playerInput.enabled = true;
+                    playerInput.ActivateInput();
+                    /*if (playerInput.currentActionMap == null && playerInput.actions != null)
+                        playerInput.SwitchCurrentActionMap("Gameplay");*/
+                }
+                enabled = true;
             }
             else
             {
                 Debug.Log($"[INPUT] Désactivé (non-owner). Obj={name} NetId={NetworkObjectId}");
+                if (playerInput != null)
+                {
+                    try
+                    {
+                        playerInput.user.UnpairDevices();
+                    } catch {}
+                    
+                    playerInput.DeactivateInput();
+                    playerInput.enabled = false;
+                }
+                enabled = false;
             }
+            
         }
         
         

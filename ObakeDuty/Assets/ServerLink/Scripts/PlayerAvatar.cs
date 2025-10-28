@@ -1,5 +1,6 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Assertions;
 
 namespace ServerLink
 {
@@ -14,10 +15,8 @@ namespace ServerLink
 
         private void Awake()
         {
-            if (!renderer)
-                renderer = GetComponentInChildren<Renderer>();
-            else
-                instanceMaterial = renderer.material;
+            Assert.IsNotNull(renderer, $" [PlayerAvatar] Pas de Renderer sur l’objet {name} NetId={NetworkObjectId}");
+            instanceMaterial = renderer.material;
         }
 
         public override void OnNetworkSpawn()
