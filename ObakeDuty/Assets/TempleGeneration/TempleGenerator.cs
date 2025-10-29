@@ -155,7 +155,7 @@ public class TempleGenerator : MonoBehaviour
                 {
                     Vector3 position = new Vector3(j * roomSize, -roomSize, i * roomSize); // assuming each room is 10x10 units
                     Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    GameObject room = Instantiate(cell.finalRoom.prefab, position, rotation, transform);
+                    GameObject room = Instantiate(cell.finalRoom.prefab[Random.Range(0, cell.finalRoom.prefab.Count - 1)], position, rotation, transform);
                     room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
                     RoomScript roomScript = room.GetComponent<RoomScript>();
                     if (roomScript)

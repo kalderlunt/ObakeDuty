@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: DeadEnd
   m_EditorClassIdentifier: 
   roomName: DeadEnd
-  prefab: {fileID: 1389515708911997892, guid: 915e17dd7ec0ef54ea2c8bcd551cf351, type: 3}
+  prefab:
+  - {fileID: 1389515708911997892, guid: 915e17dd7ec0ef54ea2c8bcd551cf351, type: 3}
   doorTop: 0
   doorRight: 0
   doorBottom: 1

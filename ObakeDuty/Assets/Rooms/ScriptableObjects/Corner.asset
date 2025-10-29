@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Corner
   m_EditorClassIdentifier: 
   roomName: Corner
-  prefab: {fileID: 762796216400915177, guid: f104a2b3c43b56143b61a4ae0c0c3116, type: 3}
+  prefab:
+  - {fileID: 762796216400915177, guid: f104a2b3c43b56143b61a4ae0c0c3116, type: 3}
   doorTop: 0
   doorRight: 1
   doorBottom: 1

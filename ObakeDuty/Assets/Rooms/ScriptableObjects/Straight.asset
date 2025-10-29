@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Straight
   m_EditorClassIdentifier: 
   roomName: Straight
-  prefab: {fileID: 5829999757301445662, guid: 07aef8af57c9bf648bd6acd832ee81c3, type: 3}
+  prefab:
+  - {fileID: 5829999757301445662, guid: 07aef8af57c9bf648bd6acd832ee81c3, type: 3}
   doorTop: 1
   doorRight: 0
   doorBottom: 1

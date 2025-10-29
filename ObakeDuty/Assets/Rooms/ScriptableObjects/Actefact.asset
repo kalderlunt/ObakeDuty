@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Actefact
   m_EditorClassIdentifier: 
   roomName: Artefact
-  prefab: {fileID: 2782752802137612748, guid: 487ab530364258847afe8c867a3e09b1, type: 3}
+  prefab:
+  - {fileID: 2782752802137612748, guid: 487ab530364258847afe8c867a3e09b1, type: 3}
   doorTop: 0
   doorRight: 1
   doorBottom: 1

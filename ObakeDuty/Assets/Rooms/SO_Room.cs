@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "New Room", menuName = "Rooms/Room")]
 public class SO_Room : ScriptableObject
 {
     public string roomName;
-    public GameObject prefab;
+    public List<GameObject> prefab;
     public bool doorTop = false;
     public bool doorRight = false;
     public bool doorBottom = false;
