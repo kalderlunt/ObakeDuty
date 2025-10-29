@@ -8,6 +8,7 @@ public class TempleGenerator : MonoBehaviour
 {
     [SerializeField] private int rows = 7;
     [SerializeField] private int columns = 7;
+    [SerializeField] private float roomSize = 10f;
     
     private WaveFunctionCollapseScript wfcScript;
     private List<List<EntropyCell>> templeGrid = new();
@@ -50,7 +51,7 @@ public class TempleGenerator : MonoBehaviour
             queue.Add((0, (columns-1) / 2));
             maxWeight = 0;
             
-            int distanceFromBegin = Random.Range(rows - 1, rows -1 + columns / 2) - 1;
+            int distanceFromBegin = Random.Range(rows - 1, rows -1 + columns / 2);
 
             for (int i = 0; i < distanceFromBegin; i++)
             {
@@ -152,9 +153,10 @@ public class TempleGenerator : MonoBehaviour
                 EntropyCell cell = templeGrid[i][j];
                 if (cell.collapsed && cell.finalRoom.prefab != null)
                 {
-                    Vector3 position = new Vector3(j * 10, -10, i * 10); // assuming each room is 10x10 units
+                    Vector3 position = new Vector3(j * roomSize, -roomSize, i * roomSize); // assuming each room is 10x10 units
                     Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
                     GameObject room = Instantiate(cell.finalRoom.prefab, position, rotation, transform);
+                    room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
                     RoomScript roomScript = room.GetComponent<RoomScript>();
                     if (roomScript)
                     {

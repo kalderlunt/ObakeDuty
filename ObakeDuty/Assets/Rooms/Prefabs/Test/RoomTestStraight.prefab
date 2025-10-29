@@ -520,6 +520,7 @@ MonoBehaviour:
     doorRight: 0
     doorBottom: 0
     doorLeft: 0
+    isArtefactRoom: 0
 --- !u!1 &7043223328185229258
 GameObject:
   m_ObjectHideFlags: 0
