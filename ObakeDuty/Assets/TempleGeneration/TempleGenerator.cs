@@ -14,11 +14,19 @@ public class TempleGenerator : NetworkBehaviour
     private bool isInitialized = false;
     
     private WaveFunctionCollapseScript wfcScript;
+
     private List<List<EntropyCell>> templeGrid = new();
-    
+
+    public void Start()
+    {
+        NetworkManager.Singleton.OnServerStarted += OnServerInitialized;
+        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
+    }
+
     public void OnServerInitialized()
     {
-        if  (!IsServer) return;
+        if (!IsServer) return;
+        Debug.Log("OnServerInitialized");
         
         wfcScript = GetComponent<WaveFunctionCollapseScript>();
         if (wfcScript == null)
@@ -36,15 +44,16 @@ public class TempleGenerator : NetworkBehaviour
         templeGrid = GenerateArtefactsRoom(templeGrid);
         
         templeGrid = wfcScript.WaveFunctionCollapse(templeGrid);
-        GenerateRoomsClientRpc();
-        isInitialized = true;
+        
+        GenerateRoomsClientRpc(FlatenGridToCellDataArray(templeGrid));
     }
 
-    public void OnServerShutdown()
+    public void OnClientConnected(ulong _)
     {
-        if (isInitialized) return;
-        GenerateRoomsClientRpc();
-        isInitialized = true;
+        if (!IsServer) return;
+        Debug.Log("OnClientConnected");
+        
+        GenerateRoomsClientRpc(FlatenGridToCellDataArray(templeGrid));
     }
     
     private List<List<EntropyCell>> GenerateArtefactsRoom(List<List<EntropyCell>> grid)
@@ -153,28 +162,101 @@ public class TempleGenerator : NetworkBehaviour
         
         return weightedPositions;
     }
-
-    [ClientRpc]
-    private void GenerateRoomsClientRpc()
+    
+    private CellData[] FlatenGridToCellDataArray(List<List<EntropyCell>> grid)
     {
+        List<CellData> cellDataList = new List<CellData>();
+        
         for (int i = 0; i < rows; i++)
         {
             for (int j = 0; j < columns; j++)
             {
-                EntropyCell cell = templeGrid[i][j];
-                if (cell.collapsed && cell.finalRoom.prefab != null)
+                EntropyCell cell = grid[i][j];
+                CellData cellData = null;
+                
+                if (cell.collapsed)
                 {
-                    Vector3 position = new Vector3((j * roomSize) - (columns /2) * roomSize, 0, i * roomSize); // assuming each room is 10x10 units
-                    Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    GameObject room = Instantiate(cell.finalRoom.prefab[Random.Range(0, cell.finalRoom.prefab.Count - 1)], transform);
-                    room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
-                    room.transform.localPosition = position;
-                    room.transform.localRotation = rotation;
-                    RoomScript roomScript = room.GetComponent<RoomScript>();
-                    if (roomScript)
+                    cellData = new CellData
                     {
-                        roomScript.cell = cell;
-                    }
+                        position = new Vector3((j * roomSize) - (columns / 2) * roomSize, 0, i * roomSize),
+                        rotation = new Vector3(0, cell.rotationOffset.y, 0),
+                        roomID = wfcScript.rooms.IndexOf(cell.finalRoom)
+                    };
+                }
+                cellDataList.Add(cellData);
+            }
+        }
+        
+        return cellDataList.ToArray();
+    }
+
+    [ClientRpc]
+    private void GenerateRoomsClientRpc(CellData[] grid)
+    {
+        if (wfcScript == null)
+        {
+            wfcScript = GetComponent<WaveFunctionCollapseScript>();
+            if (wfcScript == null)
+            {
+                Debug.LogError("WaveFunctionCollapseScript component not found on the GameObject.");
+                return;
+            }
+        }
+        
+        Debug.Log("trying to generate temple rooms on client..."); 
+        if (isInitialized) return;
+        isInitialized = true;
+        
+        Debug.Log("initializing temple rooms..."); 
+        if (grid == null) return;
+        
+        Debug.Log("Grid received with " + grid.Length + " cells."); 
+        
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                CellData cell = grid[i * columns + j];
+                
+                if (cell == null)
+                {
+                    Debug.Log("Skipping null cell at " + i + "," + j); 
+                    continue;
+                }
+                
+                Vector3 position = cell.position; // assuming each room is 10x10 units
+                Quaternion rotation = Quaternion.Euler(0, cell.rotation.y, 0);
+
+
+                SO_Room SOroom;
+                if (wfcScript.rooms.Count <= cell.roomID)
+                {
+                    Debug.LogError("Invalid roomID " + cell.roomID + " at cell " + i + "," + j);
+                    continue;
+                }
+                if (cell.roomID == -1)
+                {
+                    SOroom = wfcScript.artefactRoom;
+                }
+                else
+                {
+                    SOroom = wfcScript.rooms[cell.roomID];
+                }
+                
+                if (SOroom.prefab.Count == 0)
+                {
+                    Debug.Log("Skipping cell at " + i + "," + j + " due to empty prefab list.");
+                    continue;
+                }
+                
+                GameObject room = Instantiate(SOroom.prefab[Random.Range(0, SOroom.prefab.Count - 1)], transform);
+                room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
+                room.transform.localPosition = position;
+                room.transform.localRotation = rotation;
+                RoomScript roomScript = room.GetComponent<RoomScript>();
+                if (roomScript)
+                {
+                    //roomScript.cell = cell;
                 }
             }
         }
