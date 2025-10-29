@@ -1,29 +1,31 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Netcode;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-public class TempleGenerator : MonoBehaviour
+public class TempleGenerator : NetworkBehaviour
 {
     [SerializeField] private int rows = 7;
     [SerializeField] private int columns = 7;
     [SerializeField] private float roomSize = 10f;
     
+    private bool isInitialized = false;
+    
     private WaveFunctionCollapseScript wfcScript;
     private List<List<EntropyCell>> templeGrid = new();
     
-    private void Awake()
+    public void OnServerInitialized()
     {
+        if  (!IsServer) return;
+        
         wfcScript = GetComponent<WaveFunctionCollapseScript>();
         if (wfcScript == null)
         {
             Debug.LogError("WaveFunctionCollapseScript component not found on the GameObject.");
         }
-    }
-    
-    private void Start()
-    {
+        
         if (wfcScript == null) return;
 
         wfcScript.rows = rows;
@@ -34,7 +36,15 @@ public class TempleGenerator : MonoBehaviour
         templeGrid = GenerateArtefactsRoom(templeGrid);
         
         templeGrid = wfcScript.WaveFunctionCollapse(templeGrid);
-        GenerateRooms();
+        GenerateRoomsClientRpc();
+        isInitialized = true;
+    }
+
+    public void OnServerShutdown()
+    {
+        if (isInitialized) return;
+        GenerateRoomsClientRpc();
+        isInitialized = true;
     }
     
     private List<List<EntropyCell>> GenerateArtefactsRoom(List<List<EntropyCell>> grid)
@@ -144,7 +154,8 @@ public class TempleGenerator : MonoBehaviour
         return weightedPositions;
     }
 
-    private void GenerateRooms()
+    [ClientRpc]
+    private void GenerateRoomsClientRpc()
     {
         for (int i = 0; i < rows; i++)
         {
@@ -153,10 +164,12 @@ public class TempleGenerator : MonoBehaviour
                 EntropyCell cell = templeGrid[i][j];
                 if (cell.collapsed && cell.finalRoom.prefab != null)
                 {
-                    Vector3 position = new Vector3(j * roomSize, -roomSize, i * roomSize); // assuming each room is 10x10 units
+                    Vector3 position = new Vector3((j * roomSize) - (columns /2) * roomSize, 0, i * roomSize); // assuming each room is 10x10 units
                     Quaternion rotation = Quaternion.Euler(0, cell.rotationOffset.y, 0);
-                    GameObject room = Instantiate(cell.finalRoom.prefab[Random.Range(0, cell.finalRoom.prefab.Count - 1)], position, rotation, transform);
+                    GameObject room = Instantiate(cell.finalRoom.prefab[Random.Range(0, cell.finalRoom.prefab.Count - 1)], transform);
                     room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
+                    room.transform.localPosition = position;
+                    room.transform.localRotation = rotation;
                     RoomScript roomScript = room.GetComponent<RoomScript>();
                     if (roomScript)
                     {
