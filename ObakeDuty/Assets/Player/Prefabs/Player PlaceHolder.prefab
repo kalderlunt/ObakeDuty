@@ -507,6 +507,7 @@ GameObject:
   - component: {fileID: 5366910519646423322}
   - component: {fileID: 8311134082886744153}
   - component: {fileID: 6839669408687510773}
+  - component: {fileID: 216729315754015307}
   - component: {fileID: 2646029311566455439}
   m_Layer: 0
   m_Name: Player PlaceHolder
@@ -690,6 +691,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   config: {fileID: 11400000, guid: 820b0653b7b31c821ad66bdee27683fd, type: 2}
   transformCollider: {fileID: 7537538992257074636}
+  distToGround: 0.1
 --- !u!114 &6839669408687510773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -704,10 +706,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   cam: {fileID: 9073697034673472612}
-  sensX: 1.5
-  sensY: 1.2
+  sensX: 0.5
+  sensY: 0.5
   minPitch: -80
   maxPitch: 80
+--- !u!114 &216729315754015307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754935829170706747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 711902ce59c0fa14dbe14015346afdc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxPickupCooldown: 5
+  hasArtefact: 0
 --- !u!114 &2646029311566455439
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -857,6 +874,22 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
     m_ActionName: UI/TrackedDeviceOrientation
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 5366910519646423322}
+        m_TargetAssemblyTypeName: Player.PlayerInput, Assembly-CSharp
+        m_MethodName: OnTryPickup
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 9acaaba1-0668-47c1-9031-655d0694251f
+    m_ActionName: 'Player/PickUp[/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
