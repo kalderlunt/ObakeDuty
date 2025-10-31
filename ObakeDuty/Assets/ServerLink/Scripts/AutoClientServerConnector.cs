@@ -44,8 +44,8 @@ namespace ServerLink
             {
                 transport.SetConnectionData("0.0.0.0", port, "0.0.0.0");
                 Debug.Log($"[Bootstrap] (Server) Listening on 0.0.0.0:{port}");
-                nm.StartServer();
-                Debug.Log("[Bootstrap] Server started ✅");
+                //nm.StartServer();
+                //Debug.Log("[Bootstrap] Server started ✅");
             }
             else
             {
@@ -54,30 +54,10 @@ namespace ServerLink
                 
                 transport.SetConnectionData(ipv4.ToString(), port);
 
-                Debug.Log($"[Bootstrap] (Client) Connecting to {serverIP}:{port}");
-                nm.StartClient();
-                Debug.Log("[Bootstrap] Client started ✅");
+                //Debug.Log($"[Bootstrap] (Client) Connecting to {serverIP}:{port}");
+                //nm.StartClient();
+                //Debug.Log("[Bootstrap] Client started ✅");
             }
         }
-        
-        
-        /*void Start()
-        {
-            Debug.Log($"AutoClientServerConnector starting (batch={Application.isBatchMode}, pid={Process.GetCurrentProcess().Id})");
-            
-            // Si la build est lancée en batchmode (headless), on ne démarre pas le client.
-            if (Application.isBatchMode)
-            {
-                NetworkManager.Singleton.StartServer();
-                Debug.Log("AutoClientServerConnector started");
-            }
-            else
-            {
-                UnityTransport transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
-                transport.SetConnectionData(serverIP, port);
-                NetworkManager.Singleton.StartClient();
-                Debug.Log("AutoClientServerConnector started (client)");
-            }
-        }*/
     }
 }

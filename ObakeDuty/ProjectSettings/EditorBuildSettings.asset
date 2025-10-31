@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ServerLink/Scenes/RoomServerConfigTest.unity
     guid: 80717e6146ccb279f8eac5963fa4c8e4
+  - enabled: 1
+    path: Assets/Network/Scene/MenuTest.unity
+    guid: 602545c9b133997c19c67e341f984816
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -1,0 +1,6 @@
+@RoomManager_HostAddress = http://localhost:5154
+
+GET {{RoomManager_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
