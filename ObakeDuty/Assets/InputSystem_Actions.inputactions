@@ -486,7 +486,7 @@
                 {
                     "name": "",
                     "id": "f4e96591-74ec-4b98-93ef-5c14336ae17d",
-                    "path": "<Mouse>/leftButton",
+                    "path": "<Keyboard>/e",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

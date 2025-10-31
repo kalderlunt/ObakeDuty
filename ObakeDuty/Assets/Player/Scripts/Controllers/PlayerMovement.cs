@@ -52,9 +52,9 @@ namespace Player
             v.x = horiz.x;
             v.z = horiz.z;
             rb.linearVelocity = v;
-
+/*
             if (horiz.sqrMagnitude > 0.0001f)
-                Debug.Log($"[MOVE][SRV {OwnerClientId}] vel=({v.x:0.00},{v.y:0.00},{v.z:0.00}) input={currentMoveInput}");
+                Debug.Log($"[MOVE][SRV {OwnerClientId}] vel=({v.x:0.00},{v.y:0.00},{v.z:0.00}) input={currentMoveInput}");*/
         }
         
         private bool IsGrounded()
@@ -69,7 +69,7 @@ namespace Player
                 Vector3 v = rb.linearVelocity;
                 v.y = config.jumpForce; // impulse simple
                 rb.linearVelocity = v;
-                Debug.Log("[JUMP] impulse");
+                //Debug.Log("[JUMP] impulse");
             }
         }
         
@@ -89,7 +89,7 @@ namespace Player
         {
             currentMoveInput = moveInput;
             isMoving = isMovingInput;
-            Debug.Log($"Input Move=({moveInput.x:0.00},{moveInput.y:0.00}), isMoving={isMovingInput}");
+            //Debug.Log($"Input Move=({moveInput.x:0.00},{moveInput.y:0.00}), isMoving={isMovingInput}");
 
             ApplyMovement();
         }

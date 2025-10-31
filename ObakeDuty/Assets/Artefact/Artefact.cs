@@ -1,20 +1,31 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-public class Artefact : NetworkBehaviour
+public class Artefact : MonoBehaviour
 {
     [SerializeField] private BoxCollider triggerZone;
     [SerializeField] private GameObject artefactVisual;
     private bool isActive = true;
     private List<PlayerPickArtefact> players = new List<PlayerPickArtefact>();
 
+    public void Start()
+    {
+        Debug.Log("Artefact Start");
+        triggerZone.GetComponent<TriggerRelay>().onTriggerEnter += OnTriggerEnter;
+        triggerZone.GetComponent<TriggerRelay>().onTriggerExit += OnTriggerExit;
+    }
+
     public void OnTriggerEnter(Collider other)
     {
-        if (!IsOwner) return;
+        Debug.Log("Artefact OnTriggerEnter");
+        ArtefactRelay relay = other.GetComponent<ArtefactRelay>();
+
+        if (relay == null) return;
         
+        PlayerPickArtefact player = relay.GetPlayerPickArtefact();
         
-        PlayerPickArtefact player = other.GetComponent<PlayerPickArtefact>();
         if (player != null && !players.Contains(player))
         {
             players.Add(player);
@@ -28,9 +39,13 @@ public class Artefact : NetworkBehaviour
     
     public void OnTriggerExit(Collider other)
     {
-        if (!IsOwner) return;
+        Debug.Log("Artefact OnTriggerExit");
+        ArtefactRelay relay = other.GetComponent<ArtefactRelay>();
+
+        if (relay == null) return;
         
-        PlayerPickArtefact player = other.GetComponent<PlayerPickArtefact>();
+        PlayerPickArtefact player = relay.GetPlayerPickArtefact();
+        
         if (player != null && players.Contains(player))
         {
             players.Remove(player);
@@ -44,8 +59,6 @@ public class Artefact : NetworkBehaviour
 
     private void OnArtefactPicked(PlayerPickArtefact player)
     {
-        if (!IsOwner) return;
-
         isActive = false;
         artefactVisual?.SetActive(false);
         
@@ -54,25 +67,20 @@ public class Artefact : NetworkBehaviour
             player2.ArtefactZoneExit();
         }
         player.onDeath += OnPlayerDeath;
-        player.hasArtefact = true;
+        player.hasArtefact.Value = true;
     }
 
     private void OnPlayerDeath(PlayerPickArtefact player)
     {
-        if (!IsOwner) return;
-        
         isActive = true;
         artefactVisual?.SetActive(true);
-        
+
         player.onDeath -= OnPlayerDeath;
-        player.hasArtefact = false;
-        
+        player.hasArtefact.Value = false;
+
         foreach (PlayerPickArtefact player2 in players)
         {
             player2.ArtefactZoneEnter();
         }
     }
-    
-    
-    
 }

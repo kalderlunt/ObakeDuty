@@ -43,6 +43,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2117207867522089115}
   - component: {fileID: 7537538992257074636}
+  - component: {fileID: 7106003143641542806}
   m_Layer: 0
   m_Name: CapsuleCollision
   m_TagString: Untagged
@@ -88,6 +89,19 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &7106003143641542806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3303898542666513476}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 725e4fbf19f1ed14b998dcb2afdc098c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerPickArtefact: {fileID: 216729315754015307}
 --- !u!1 &5384218520447665395
 GameObject:
   m_ObjectHideFlags: 0
@@ -256,7 +270,6 @@ GameObject:
   - component: {fileID: 6091854015279755540}
   - component: {fileID: 8955566668494952431}
   - component: {fileID: 3861036955721739984}
-  - component: {fileID: 3062481942565905033}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -332,27 +345,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &3062481942565905033
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6645489026427285944}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7953644884526116993
 GameObject:
   m_ObjectHideFlags: 0

@@ -14,6 +14,8 @@ public class TempleGenerator : NetworkBehaviour
     private bool isInitialized = false;
     
     private WaveFunctionCollapseScript wfcScript;
+    
+    [SerializeField] private GameObject doorPrefab;
 
     private List<List<EntropyCell>> templeGrid = new();
 
@@ -180,7 +182,8 @@ public class TempleGenerator : NetworkBehaviour
                     {
                         position = new Vector3((j * roomSize) - (columns / 2) * roomSize, 0, i * roomSize),
                         rotation = new Vector3(0, cell.rotationOffset.y, 0),
-                        roomID = wfcScript.rooms.IndexOf(cell.finalRoom)
+                        roomID = wfcScript.rooms.IndexOf(cell.finalRoom),
+                        isArtefactRoom = cell.isArtefactRoom
                     };
                 }
                 cellDataList.Add(cellData);
@@ -212,6 +215,8 @@ public class TempleGenerator : NetworkBehaviour
         
         Debug.Log("Grid received with " + grid.Length + " cells."); 
         
+        List<Vector2> doorLocations = new List<Vector2>();
+        
         for (int i = 0; i < rows; i++)
         {
             for (int j = 0; j < columns; j++)
@@ -234,9 +239,10 @@ public class TempleGenerator : NetworkBehaviour
                     Debug.LogError("Invalid roomID " + cell.roomID + " at cell " + i + "," + j);
                     continue;
                 }
+                
                 if (cell.roomID == -1)
                 {
-                    SOroom = wfcScript.artefactRoom;
+                    SOroom = cell.isArtefactRoom ? wfcScript.artefactRoom : wfcScript.entranceRoom;
                 }
                 else
                 {
@@ -253,10 +259,53 @@ public class TempleGenerator : NetworkBehaviour
                 room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
                 room.transform.localPosition = position;
                 room.transform.localRotation = rotation;
+
+                for (int d = 0; d < 4; d++)
+                {
+                    if (((SOroom.doorsHash >> d) & 1) == 1)
+                    {
+                        if (Random.Range(0, 3) != 0) continue; // 2 times out of 3, don't spawn a door
+                        
+                        Vector2 doorPos = Vector2.zero;
+                        
+                        switch (d)
+                        {
+                            case 0: //Forward (Top from a topview perspective)
+                                doorPos = Vector3.forward / 2.0f;
+                                break;
+                            case 1: //Right
+                                doorPos = Vector3.right / 2.0f;
+                                break;
+                            case 2: //Backward (Bottom from a topview perspective)
+                                doorPos = Vector3.back / 2.0f;
+                                break;
+                            case 3: //Left
+                                doorPos = Vector3.left / 2.0f;
+                                break;
+                            default:
+                                Debug.LogError("How ?");
+                                break;
+                        }
+                        
+                        if (doorPos == Vector2.zero || doorLocations.Contains(doorPos)) continue;
+                        
+                        GameObject door = Instantiate(doorPrefab, room.transform);
+                        door.transform.localPosition = doorPos;
+                        door.transform.Rotate(Vector3.up * (90 * d));
+                        doorLocations.Add(door.transform.position);
+                    }
+                }
+                
                 RoomScript roomScript = room.GetComponent<RoomScript>();
                 if (roomScript)
                 {
-                    //roomScript.cell = cell;
+                    roomScript.cell = new EntropyCell()
+                    {
+                        finalRoom = SOroom, 
+                        isArtefactRoom = cell.isArtefactRoom, 
+                        rotationOffset = rotation.eulerAngles, 
+                        doorsHash = SOroom.doorsHash
+                    };
                 }
             }
         }

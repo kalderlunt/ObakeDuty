@@ -1,5 +1,6 @@
 using System;
 using Player;
+using Unity.Netcode;
 using UnityEngine;
 
 public class PlayerPickArtefact : PlayerController
@@ -8,12 +9,14 @@ public class PlayerPickArtefact : PlayerController
     private float pickupCooldown = 5f;
     private bool canPickupArtefact = false;
     private bool startTimer = false;
-    public bool hasArtefact = false;
+    public NetworkVariable<bool> hasArtefact = new (false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     public Action<PlayerPickArtefact> onArtefactPicked;
     public Action<PlayerPickArtefact> onDeath;
 
     private void Awake()
     {
+        hasArtefact.Value = false;
+        
         if (!IsOwner) return;
         
         NetworkManager.OnClientDisconnectCallback += (ulong clientId) =>
@@ -26,6 +29,8 @@ public class PlayerPickArtefact : PlayerController
     {
         if (!IsOwner) return;
         
+        Debug.Log("[PlayerPickArtefact] ArtefactZoneEnter");
+        
         canPickupArtefact = true;
     }
 
@@ -33,9 +38,10 @@ public class PlayerPickArtefact : PlayerController
     {
         if (!IsOwner) return;
         
+        Debug.Log("[PlayerPickArtefact] ArtefactZoneExit");
+        
         onArtefactPicked = null;
-        canPickupArtefact = false;
-        pickupCooldown = maxPickupCooldown;
+        TryPickup(false);
     }
 
     public void Update()
@@ -58,8 +64,10 @@ public class PlayerPickArtefact : PlayerController
     
     public void TryPickup(bool state)
     {
+        Debug.Log("[PlayerPickArtefact] TryPickup : " + state);
+        
         // Implement artefact pickup logic here
-        if (canPickupArtefact && state)
+        if (!hasArtefact.Value && canPickupArtefact && state)
         {
             startTimer = true;
         }
