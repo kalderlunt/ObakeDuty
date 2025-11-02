@@ -206,7 +206,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 34717356}
         m_TargetAssemblyTypeName: ObakeDuty.Network.RelayJoinButton, Assembly-CSharp
-        m_MethodName: OnClickCreateRoom
+        m_MethodName: OnClickJoinRoom
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
