@@ -1,10 +1,12 @@
+using System;
 using System.Text;
 using System.Threading.Tasks;
+using TMPro;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
-using Unity.Networking.Transport.Relay;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Core.Environments;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
@@ -12,100 +14,98 @@ using UnityEngine.Networking;
 
 namespace ObakeDuty.Network
 {
+    [DisallowMultipleComponent]
     public class CreateRoomButton : MonoBehaviour
     {
         [Header("RoomManager API")]
-    [SerializeField] private string apiBase = "http://kalderlunt.ddns.net:58070"; // adapte si besoin
+        [Tooltip("Base URL du RoomManager (HTTPS). Ex: https://kalderlunt.ddns.net:58070")]
+        [SerializeField] private string apiBase = "https://kalderlunt.ddns.net:58070";
 
-    public void OnClickCreateRoom()
-    {
-        _ = CreateRoomAndJoinAsync();
-    }
+        [Header("Unity Gaming Services")]
+        [Tooltip("Nom d'environnement UGS (ex: production, development). Laisse vide pour prendre UGS_ENV_ID (env var) ou 'production'.")]
+        [SerializeField] private string ugsEnvironmentOverride = "";
 
-    private async Task CreateRoomAndJoinAsync()
-    {
-        try
+        [Header("UI (optionnel)")]
+        [Tooltip("Si présent, le JoinCode sera affiché ici.")]
+        [SerializeField] private TMP_Text joinCodeText;
+
+        [Header("Options")]
+        [Tooltip("Active des logs détaillés dans la console.")]
+        [SerializeField] private bool verboseLogs = true;
+
+        [Tooltip("Active/force DTLS (UDP chiffré). Si false: UDP clair.")]
+        [SerializeField] private bool useDtls = true;
+
+        bool isBusy;
+
+        // Bouton UI → OnClick
+        public void OnClickCreateRoom()
         {
-            // 1) Appel API RoomManager (POST /rooms)
-            var resp = await PostCreateRoomAsync($"{apiBase}/rooms", "{}");
-            if (resp == null || !resp.ok || string.IsNullOrWhiteSpace(resp.joinCode))
-            {
-                Debug.LogError($"[CLIENT] Room creation failed. Response={JsonUtility.ToJson(resp)}");
+            if (isBusy) 
                 return;
-            }
-
-            string joinCode = resp.joinCode.Trim();
-            Debug.Log($"[CLIENT] JoinCode reçu: {joinCode}");
-
-            // 2) Init UGS + Auth anonyme
-            if (UnityServices.State != ServicesInitializationState.Initialized)
-            {
-                await UnityServices.InitializeAsync();
-            }
-            if (!AuthenticationService.Instance.IsSignedIn)
-            {
-                await AuthenticationService.Instance.SignInAnonymouslyAsync();
-                Debug.Log($"[CLIENT] Signed in. PlayerId={AuthenticationService.Instance.PlayerId}");
-            }
-
-            // 3) Joindre l'allocation Relay
-            JoinAllocation join = await RelayService.Instance.JoinAllocationAsync(joinCode);
-            Debug.Log($"[CLIENT] Relay OK. Region={join.Region}");
-
-            // 4) Configurer UnityTransport (Unity 6 / UTP 3.x)
-            var transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
-
-            // Nouvelle API: UseRelayServerData(ip, port, allocIdBytes, connData, hostConnData, key, useDtls)
-            transport.SetRelayServerData(
-                join.RelayServer.IpV4,
-                (ushort)join.RelayServer.Port,
-                join.AllocationIdBytes,
-                join.ConnectionData,
-                join.HostConnectionData,
-                join.Key,
-                true // DTLS (UDP chiffré). Si besoin de fallback réseau strict, passe à false (UDP clair).
-            );
-
-            // 5) Démarrer le client Netcode
-            Debug.Log("[CLIENT] Démarrage client Netcode…");
-            if (!NetworkManager.Singleton.StartClient())
-            {
-                Debug.LogError("[CLIENT] StartClient a échoué.");
-                return;
-            }
-
-            Debug.Log("[CLIENT] Client lancé, connexion via Relay en cours !");
             
-            // lance le jeu (gymroom) après avoir appuyer sur le bouton
+            _ = ClickCreateHost();
         }
-        catch (System.Exception ex)
+
+        private async Task ClickCreateHost()
         {
-            Debug.LogError($"[CLIENT] Exception: {ex}");
+            if (isBusy) return;
+            isBusy = true;
+
+            try
+            {
+                // 1) Init UGS (environnement par défaut de ton projet)
+                if (UnityServices.State != ServicesInitializationState.Initialized)
+                    await UnityServices.InitializeAsync();
+
+                // 2) Auth anonyme si besoin
+                if (!AuthenticationService.Instance.IsSignedIn)
+                    await AuthenticationService.Instance.SignInAnonymouslyAsync();
+
+                // 3) Créer une allocation Relay (10 clients max)
+                Allocation alloc = await RelayService.Instance.CreateAllocationAsync(maxConnections: 10);
+                string joinCode = await RelayService.Instance.GetJoinCodeAsync(alloc.AllocationId);
+                if (isBusy) Debug.Log("[HOST] JoinCode = " + joinCode);
+                if (joinCodeText) joinCodeText.text = "Join: " + joinCode;
+
+                // 4) Configurer UnityTransport avec l’allocation
+                var transport = NetworkManager.Singleton.NetworkConfig.NetworkTransport as UnityTransport;
+                if (transport == null)
+                {
+                    Debug.LogError("[HOST] UnityTransport introuvable sur le NetworkManager.");
+                    return;
+                }
+
+                // API UTP: ip, port, allocationIdBytes, key, connectionData
+                transport.SetRelayServerData(
+                    alloc.RelayServer.IpV4,
+                    (ushort)alloc.RelayServer.Port,
+                    alloc.AllocationIdBytes,
+                    alloc.Key,
+                    alloc.ConnectionData
+                );
+
+                // 5) Démarrer l’hôte → Netcode spawnera ton PlayerPrefab automatiquement
+                if (!NetworkManager.Singleton.StartHost())
+                {
+                    Debug.LogError("[HOST] StartHost a échoué.");
+                    return;
+                }
+
+                if (verboseLogs) Debug.Log("[HOST] Host démarré. Le joueur local est spawné.");
+            }
+            catch (RequestFailedException rfe)
+            {
+                Debug.LogError($"[HOST][UGS] {rfe.ErrorCode} - {rfe.Message}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[HOST] " + ex);
+            }
+            finally
+            {
+                isBusy = false;
+            }
         }
-    }
-
-    // --- Helpers -------------------------------------------------------------
-
-    private async Task<CreateRoomResponse> PostCreateRoomAsync(string url, string jsonBody)
-    {
-        using var req = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPOST);
-        byte[] bodyRaw = Encoding.UTF8.GetBytes(jsonBody);
-        req.uploadHandler = new UploadHandlerRaw(bodyRaw);
-        req.downloadHandler = new DownloadHandlerBuffer();
-        req.SetRequestHeader("Content-Type", "application/json");
-
-        var op = req.SendWebRequest();
-        while (!op.isDone) await Task.Yield();
-
-        if (req.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogError($"[CLIENT] HTTP error: {req.error} | {req.downloadHandler.text}");
-            return null;
-        }
-
-        var txt = req.downloadHandler.text;
-        // Debug.Log($"[CLIENT] /rooms => {txt}");
-        return JsonUtility.FromJson<CreateRoomResponse>(txt);
-    }
     }
 }

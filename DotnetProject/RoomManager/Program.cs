@@ -7,8 +7,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// -> Kestrel en socket Unix
+builder.WebHost.ConfigureKestrel(k =>
+{
+    // crée /run/obakeduty si besoin (ou gère-le via systemd, cf. plus bas)
+    var socketPath = "/run/obakeduty/roommanager.sock";
+    Directory.CreateDirectory("/run/obakeduty");
+    k.ListenUnixSocket(socketPath);
+});
+
 var app = builder.Build();
 
 string port     = Environment.GetEnvironmentVariable("OBAKERM_PORT") ?? "58070";
@@ -60,7 +72,7 @@ app.MapPost("/rooms", async (HttpContext request) =>
     var logPath = Path.Combine(logsDir, $"{roomId}.log");
 
     // Timeout d’attente du JOIN_CODE (secondes)
-    const int WAIT_SECONDS = 20;
+    const int WAIT_SECONDS = 1;
 
     // Variables d’environnement à transmettre au process serveur
     var envVars = new Dictionary<string, string?>
@@ -95,7 +107,8 @@ app.MapPost("/rooms", async (HttpContext request) =>
     }
 });
 
-app.Run($"http://0.0.0.0:{port}");
+//app.Run($"http://0.0.0.0:{port}");
+app.Run();
 
 
 // ===================== Helpers =====================

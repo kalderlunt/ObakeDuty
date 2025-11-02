@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RoomManager")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+166d6dc8115fc40302d484bad6faa5e63d5f5a93")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26c55ae3882dcb04edac7c2989db955211e03446")]
 [assembly: System.Reflection.AssemblyProductAttribute("RoomManager")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RoomManager")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
