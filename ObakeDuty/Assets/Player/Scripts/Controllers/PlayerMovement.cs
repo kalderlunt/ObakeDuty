@@ -52,8 +52,8 @@ namespace Player
             v.x = horiz.x;
             v.z = horiz.z;
             rb.linearVelocity = v;
-/*
-            if (horiz.sqrMagnitude > 0.0001f)
+
+            /*if (horiz.sqrMagnitude > 0.0001f)
                 Debug.Log($"[MOVE][SRV {OwnerClientId}] vel=({v.x:0.00},{v.y:0.00},{v.z:0.00}) input={currentMoveInput}");*/
         }
         

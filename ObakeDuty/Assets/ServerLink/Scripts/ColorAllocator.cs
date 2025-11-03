@@ -48,7 +48,7 @@ namespace ServerLink
             {
                 potentialColor = Color.HSVToRGB(Random.value, 1f, 1f);
                 attempts++;
-                Debug.Log($"{attempts} - Trying color {potentialColor} for client {clientId}");
+                //Debug.Log($"{attempts} - Trying color {potentialColor} for client {clientId}");
             } 
             while (colorsAssigned.ContainsValue(potentialColor) && attempts <= 10);
             
