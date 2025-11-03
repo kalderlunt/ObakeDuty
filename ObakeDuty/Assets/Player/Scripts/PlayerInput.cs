@@ -16,6 +16,7 @@ namespace Player
         private PlayerMovement playerMovement;
         private PlayerRotation playerRotation;
         private PlayerPickArtefact playerPickArtefact;
+        private PlayerClickDoor playerClickDoor;
         private UnityEngine.InputSystem.PlayerInput playerInput;
         
         
@@ -34,6 +35,8 @@ namespace Player
             
             playerPickArtefact = GetComponent<PlayerPickArtefact>();
             
+            playerClickDoor = GetComponent<PlayerClickDoor>();
+            
             playerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
             
             
@@ -41,6 +44,7 @@ namespace Player
             Assert.IsNotNull(playerMovement, $"[PlayerInput] Pas de PlayerMovement sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerRotation, $"[PlayerInput] Pas de PlayerRotation sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerPickArtefact, $"[PlayerInput] Pas de PlayerPickArtefact sur l’objet {name} NetId={NetworkObjectId}");
+            Assert.IsNotNull(playerClickDoor, $"[PlayerInput] Pas de PlayerClickDoor sur l’objet {name} NetId={NetworkObjectId}");
             
             Assert.IsNotNull(playerInput, $"[PlayerInput] Pas de PlayerInput sur l’objet {name} NetId={NetworkObjectId}");
             
@@ -147,6 +151,20 @@ namespace Player
             else if (ctx.canceled)
             {
                 playerPickArtefact.TryPickup(false);
+            }
+        }
+
+        public void OnTryClickDoor(InputAction.CallbackContext ctx)
+        {
+            if (!IsOwner) return;
+
+            if (ctx.started)
+            {
+                playerClickDoor.TryClick(true);
+            }
+            else if (ctx.canceled)
+            {
+                playerClickDoor.TryClick(false);
             }
         }
     }

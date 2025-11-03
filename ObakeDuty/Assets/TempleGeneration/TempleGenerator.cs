@@ -292,6 +292,9 @@ public class TempleGenerator : NetworkBehaviour
                         GameObject door = Instantiate(doorPrefab, room.transform);
                         door.transform.localPosition = doorPos;
                         door.transform.Rotate(Vector3.up * (90 * d));
+                        
+                        door.GetComponent<NetworkObject>().Spawn();
+                        
                         doorLocations.Add(door.transform.position);
                     }
                 }
