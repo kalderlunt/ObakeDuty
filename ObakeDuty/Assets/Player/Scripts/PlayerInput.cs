@@ -160,11 +160,7 @@ namespace Player
 
             if (ctx.started)
             {
-                playerClickDoor.TryClick(true);
-            }
-            else if (ctx.canceled)
-            {
-                playerClickDoor.TryClick(false);
+                playerClickDoor.TryClick();
             }
         }
     }

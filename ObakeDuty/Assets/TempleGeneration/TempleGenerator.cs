@@ -19,10 +19,11 @@ public class TempleGenerator : NetworkBehaviour
 
     private List<List<EntropyCell>> templeGrid = new();
 
+    private CellData[] cellData;
+
     public void Start()
     {
         NetworkManager.Singleton.OnServerStarted += OnServerInitialized;
-        NetworkManager.Singleton.OnClientConnectedCallback += OnClientConnected;
     }
 
     public void OnServerInitialized()
@@ -47,15 +48,11 @@ public class TempleGenerator : NetworkBehaviour
         
         templeGrid = wfcScript.WaveFunctionCollapse(templeGrid);
         
-        GenerateRoomsClientRpc(FlatenGridToCellDataArray(templeGrid));
-    }
-
-    public void OnClientConnected(ulong _)
-    {
-        if (!IsServer) return;
-        Debug.Log("OnClientConnected");
+        cellData = FlatenGridToCellDataArray(templeGrid);
         
-        GenerateRoomsClientRpc(FlatenGridToCellDataArray(templeGrid));
+        cellData = GenerateDoors(cellData);
+        
+        GenerateRooms();
     }
     
     private List<List<EntropyCell>> GenerateArtefactsRoom(List<List<EntropyCell>> grid)
@@ -192,10 +189,90 @@ public class TempleGenerator : NetworkBehaviour
         
         return cellDataList.ToArray();
     }
-
-    [ClientRpc]
-    private void GenerateRoomsClientRpc(CellData[] grid)
+    
+    private CellData[] GenerateDoors(CellData[] grid)
     {
+        List<Vector3> doorLocations = new List<Vector3>();
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                CellData cell = grid[i * columns + j];
+
+                if (cell == null)
+                {
+                    Debug.Log("Skipping null cell at " + i + "," + j);
+                    continue;
+                }
+
+                Vector3 roomPosition = cell.position; // assuming each room is 10x10 units
+
+                SO_Room SOroom;
+                if (wfcScript.rooms.Count <= cell.roomID)
+                {
+                    Debug.LogError("Invalid roomID " + cell.roomID + " at cell " + i + "," + j);
+                    continue;
+                }
+
+                if (cell.roomID == -1)
+                {
+                    SOroom = cell.isArtefactRoom ? wfcScript.artefactRoom : wfcScript.entranceRoom;
+                }
+                else
+                {
+                    SOroom = wfcScript.rooms[cell.roomID];
+                }
+                
+                List<DoorData> doorDatas = new List<DoorData>();
+
+                for (int d = 0; d < 4; d++)
+                {
+                    if (((SOroom.doorsHash >> d) & 1) == 1)
+                    {
+                        if (Random.Range(0, 3) != 0) continue; // 2 times out of 3, don't spawn a door
+
+                        Vector3 doorPos = Vector3.zero;
+
+                        switch (d)
+                        {
+                            case 0: //Forward (Top from a topview perspective)
+                                doorPos = Vector3.forward / 2.0f;
+                                break;
+                            case 1: //Right
+                                doorPos = Vector3.right / 2.0f;
+                                break;
+                            case 2: //Backward (Bottom from a topview perspective)
+                                doorPos = Vector3.back / 2.0f;
+                                break;
+                            case 3: //Left
+                                doorPos = Vector3.left / 2.0f;
+                                break;
+                            default:
+                                Debug.LogError("How ?");
+                                break;
+                        }
+                        
+                        if (doorLocations.Contains(doorPos * roomSize + roomPosition))
+                        {
+                            Debug.Log("Skipping door at " + (doorPos.x * roomSize + roomPosition.x) + ";" + (doorPos.z * roomSize + roomPosition.z));
+                            continue;
+                        }
+
+                        doorLocations.Add(doorPos * roomSize + roomPosition);
+                        doorDatas.Add(new DoorData{position = doorPos, rotation = Vector3.up * (90 * d)});
+                    }
+                }
+                grid[i * columns + j].doorDatas = doorDatas.ToArray();
+            }
+        }
+        return grid;
+    }
+    
+    private void GenerateRooms()
+    {
+        if (!IsServer) return; //Sanity Check
+        
         if (wfcScript == null)
         {
             wfcScript = GetComponent<WaveFunctionCollapseScript>();
@@ -206,22 +283,20 @@ public class TempleGenerator : NetworkBehaviour
             }
         }
         
-        Debug.Log("trying to generate temple rooms on client..."); 
+        Debug.Log("Checking for initialization..."); 
         if (isInitialized) return;
         isInitialized = true;
         
         Debug.Log("initializing temple rooms..."); 
-        if (grid == null) return;
+        if (cellData == null) return;
         
-        Debug.Log("Grid received with " + grid.Length + " cells."); 
-        
-        List<Vector2> doorLocations = new List<Vector2>();
+        Debug.Log("Grid received with " + cellData.Length + " cells.");
         
         for (int i = 0; i < rows; i++)
         {
             for (int j = 0; j < columns; j++)
             {
-                CellData cell = grid[i * columns + j];
+                CellData cell = cellData[i * columns + j];
                 
                 if (cell == null)
                 {
@@ -254,51 +329,23 @@ public class TempleGenerator : NetworkBehaviour
                     Debug.Log("Skipping cell at " + i + "," + j + " due to empty prefab list.");
                     continue;
                 }
+
                 
                 GameObject room = Instantiate(SOroom.prefab[Random.Range(0, SOroom.prefab.Count - 1)], transform);
                 room.transform.localScale = new Vector3(roomSize, roomSize, roomSize);
                 room.transform.localPosition = position;
                 room.transform.localRotation = rotation;
-
-                for (int d = 0; d < 4; d++)
-                {
-                    if (((SOroom.doorsHash >> d) & 1) == 1)
-                    {
-                        if (Random.Range(0, 3) != 0) continue; // 2 times out of 3, don't spawn a door
-                        
-                        Vector2 doorPos = Vector2.zero;
-                        
-                        switch (d)
-                        {
-                            case 0: //Forward (Top from a topview perspective)
-                                doorPos = Vector3.forward / 2.0f;
-                                break;
-                            case 1: //Right
-                                doorPos = Vector3.right / 2.0f;
-                                break;
-                            case 2: //Backward (Bottom from a topview perspective)
-                                doorPos = Vector3.back / 2.0f;
-                                break;
-                            case 3: //Left
-                                doorPos = Vector3.left / 2.0f;
-                                break;
-                            default:
-                                Debug.LogError("How ?");
-                                break;
-                        }
-                        
-                        if (doorPos == Vector2.zero || doorLocations.Contains(doorPos)) continue;
-                        
-                        GameObject door = Instantiate(doorPrefab, room.transform);
-                        door.transform.localPosition = doorPos;
-                        door.transform.Rotate(Vector3.up * (90 * d));
-                        
-                        door.GetComponent<NetworkObject>().Spawn();
-                        
-                        doorLocations.Add(door.transform.position);
-                    }
-                }
+                room.GetComponent<NetworkObject>().Spawn();
                 
+                foreach (DoorData data in cell.doorDatas)
+                {
+                    GameObject door = Instantiate(doorPrefab, room.transform);
+                    door.transform.localPosition = data.position;
+                    door.transform.Rotate(data.rotation);
+
+                    door.GetComponent<NetworkObject>().Spawn();
+                }
+            
                 RoomScript roomScript = room.GetComponent<RoomScript>();
                 if (roomScript)
                 {

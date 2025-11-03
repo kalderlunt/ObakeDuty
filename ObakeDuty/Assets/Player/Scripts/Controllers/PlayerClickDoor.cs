@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PlayerClickDoor : NetworkBehaviour
 {
-    public Action<PlayerClickDoor> onDoorClicked;
+    public Action onDoorClicked;
     private bool canClickDoor = false;
     
     public void DoorZoneEnter()
@@ -24,12 +24,12 @@ public class PlayerClickDoor : NetworkBehaviour
         canClickDoor = false;
     }
     
-    public void TryClick(bool state)
+    public void TryClick()
     {
-        Debug.Log("[PlayerClickDoor] TryClick : " + state);
+        Debug.Log("[PlayerClickDoor] TryClick");
 
         if (!canClickDoor) return;
         
-        onDoorClicked?.Invoke(this);
+        onDoorClicked?.Invoke();
     }
 }
