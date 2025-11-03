@@ -69,7 +69,7 @@ namespace Player
                 Vector3 v = rb.linearVelocity;
                 v.y = config.jumpForce; // impulse simple
                 rb.linearVelocity = v;
-                Debug.Log("[JUMP] impulse");
+                //Debug.Log("[JUMP] impulse");
             }
         }
         

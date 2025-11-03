@@ -15,6 +15,8 @@ namespace Player
         
         private PlayerMovement playerMovement;
         private PlayerRotation playerRotation;
+        private PlayerPickArtefact playerPickArtefact;
+        private PlayerClickDoor playerClickDoor;
         private UnityEngine.InputSystem.PlayerInput playerInput;
         
         
@@ -28,9 +30,12 @@ namespace Player
             rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
             
             playerMovement = GetComponent<PlayerMovement>();
-            playerMovement.SetRigibody(rb);
             
             playerRotation = GetComponent<PlayerRotation>();
+            
+            playerPickArtefact = GetComponent<PlayerPickArtefact>();
+            
+            playerClickDoor = GetComponent<PlayerClickDoor>();
             
             playerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
             
@@ -38,9 +43,12 @@ namespace Player
             Assert.IsNotNull(rb, $"[PlayerInput] Pas de Rigidbody sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerMovement, $"[PlayerInput] Pas de PlayerMovement sur l’objet {name} NetId={NetworkObjectId}");
             Assert.IsNotNull(playerRotation, $"[PlayerInput] Pas de PlayerRotation sur l’objet {name} NetId={NetworkObjectId}");
+            Assert.IsNotNull(playerPickArtefact, $"[PlayerInput] Pas de PlayerPickArtefact sur l’objet {name} NetId={NetworkObjectId}");
+            Assert.IsNotNull(playerClickDoor, $"[PlayerInput] Pas de PlayerClickDoor sur l’objet {name} NetId={NetworkObjectId}");
             
             Assert.IsNotNull(playerInput, $"[PlayerInput] Pas de PlayerInput sur l’objet {name} NetId={NetworkObjectId}");
             
+            playerMovement.SetRigibody(rb);
             
             playerInput.neverAutoSwitchControlSchemes = true;
             playerInput.DeactivateInput();
@@ -128,6 +136,31 @@ namespace Player
             else if (ctx.canceled)
             {
                 playerMovement.SetSprinting(false);
+            }
+        }
+        
+        public void OnTryPickup(InputAction.CallbackContext ctx)
+        {
+            if (!IsOwner)
+                return;
+            
+            if (ctx.started)
+            {
+                playerPickArtefact.TryPickup(true);
+            }
+            else if (ctx.canceled)
+            {
+                playerPickArtefact.TryPickup(false);
+            }
+        }
+
+        public void OnTryClickDoor(InputAction.CallbackContext ctx)
+        {
+            if (!IsOwner) return;
+
+            if (ctx.started)
+            {
+                playerClickDoor.TryClick();
             }
         }
     }

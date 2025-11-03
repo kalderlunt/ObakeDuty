@@ -7,6 +7,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
     public int rows;
     public List<SO_Room> rooms = new List<SO_Room>();
     public SO_Room artefactRoom;
+    public SO_Room entranceRoom;
     
     private List<List<EntropyCell>> entropyGrid = new();
     private List<EntropyCell> nextCollapse = new();
@@ -47,14 +48,16 @@ public class WaveFunctionCollapseScript : MonoBehaviour
             entropyGrid = InitializeEmptyGrid(rows, columns);
             
             //entrance
-            entropyGrid[0][(columns-1) / 2].finalRoom = rooms[0];
+            entropyGrid[0][(columns-1) / 2].finalRoom = entranceRoom;
+            entropyGrid[0][(columns - 1) / 2].rotationOffset = Vector2.zero;
             UpdateNeighbors(entropyGrid[0][(columns - 1) / 2]);
         }
         else // if not reset, get every collapsed cell and update its neighbors
         {
             entropyGrid = Grid;
             //entrance
-            entropyGrid[0][(columns-1) / 2].finalRoom = rooms[0];
+            entropyGrid[0][(columns-1) / 2].finalRoom = entranceRoom;
+            entropyGrid[0][(columns - 1) / 2].rotationOffset = Vector2.zero;
             for (int i = 0; i < rows; i++)
             {
                 for (int j = 0; j < columns; j++)
