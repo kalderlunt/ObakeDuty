@@ -44,7 +44,7 @@ namespace ServerLink
 
         private void ChangeColor(Color oldColor, Color newColor)
         {
-            Debug.Log($"OnColorChanged for {gameObject.name}: {oldColor} -> {newColor}");
+            //Debug.Log($"OnColorChanged for {gameObject.name}: {oldColor} -> {newColor}");
             ApplyColor(newColor);
         }
         

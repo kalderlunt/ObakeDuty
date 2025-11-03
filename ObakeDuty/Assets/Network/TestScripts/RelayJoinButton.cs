@@ -83,7 +83,7 @@ namespace ObakeDuty.Network
                 }
 
                 SetStatus("Connexion en cours…");
-                if (verbose) Debug.Log("[CLIENT] Client démarré, connexion via Relay…");
+                if (verbose) SetStatus("Client démarré, connexion via Relay…");
             }
             catch (RequestFailedException rfe)
             {
@@ -103,13 +103,20 @@ namespace ObakeDuty.Network
 
         void SetStatus(string s)
         {
-            if (status) status.text = s;
+            if (status)
+                status.text = s;
+            
+            Debug.Log($"[CLIENT] {s}");
         }
 
         void LogError(string m)
         {
             Debug.LogError(m);
-            if (status) status.text = m;
+            
+            if (status) 
+                status.text = m;
+            
+            Debug.LogError($"[CLIENT] {m}");
         }
     }
 }

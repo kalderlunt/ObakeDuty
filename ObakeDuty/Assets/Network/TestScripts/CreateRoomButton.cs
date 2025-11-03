@@ -91,8 +91,9 @@ namespace ObakeDuty.Network
                     Debug.LogError("[HOST] StartHost a échoué.");
                     return;
                 }
-
-                if (verboseLogs) Debug.Log("[HOST] Host démarré. Le joueur local est spawné.");
+                
+                if (verboseLogs) 
+                    Debug.Log("[HOST] Host démarré. Le joueur local est spawné.");
             }
             catch (RequestFailedException rfe)
             {

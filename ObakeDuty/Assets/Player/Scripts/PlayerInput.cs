@@ -54,7 +54,7 @@ namespace Player
             if (IsOwner)
             {
                 rb.isKinematic = false;
-                Debug.Log($"[INPUT] Actif (Owner). Obj={name} NetId={NetworkObjectId}");
+                //Debug.Log($"[INPUT] Actif (Owner). Obj={name} NetId={NetworkObjectId}");
                 
                 if (playerInput != null)
                 {
