@@ -13,7 +13,7 @@ namespace ServerLink
             var utp = NetworkManager.Singleton.GetComponent<UnityTransport>();
             utp.SetConnectionData("0.0.0.0", port, "0.0.0.0");
             NetworkManager.Singleton.StartHost();
-            Debug.Log($"Host lancé sur UDP {port}");
+            //Debug.Log($"Host lancé sur UDP {port}");
         }
 
         public void StartClient(string ip = "127.0.0.1")
@@ -21,7 +21,7 @@ namespace ServerLink
             var utp = NetworkManager.Singleton.GetComponent<UnityTransport>();
             utp.SetConnectionData(ip, port);
             NetworkManager.Singleton.StartClient();
-            Debug.Log($"Client -> {ip}:{port}");
+            //Debug.Log($"Client -> {ip}:{port}");
         }
     }
 }

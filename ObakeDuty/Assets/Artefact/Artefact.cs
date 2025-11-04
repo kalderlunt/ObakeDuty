@@ -12,14 +12,14 @@ public class Artefact : MonoBehaviour
 
     public void Start()
     {
-        Debug.Log("Artefact Start");
+        //Debug.Log("Artefact Start");
         triggerZone.GetComponent<TriggerRelay>().onTriggerEnter += OnTriggerEnter;
         triggerZone.GetComponent<TriggerRelay>().onTriggerExit += OnTriggerExit;
     }
 
     public void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Artefact OnTriggerEnter");
+        //Debug.Log("Artefact OnTriggerEnter");
         ArtefactRelay relay = other.GetComponent<ArtefactRelay>();
 
         if (relay == null) return;
@@ -39,7 +39,7 @@ public class Artefact : MonoBehaviour
     
     public void OnTriggerExit(Collider other)
     {
-        Debug.Log("Artefact OnTriggerExit");
+        //Debug.Log("Artefact OnTriggerExit");
         ArtefactRelay relay = other.GetComponent<ArtefactRelay>();
 
         if (relay == null) return;

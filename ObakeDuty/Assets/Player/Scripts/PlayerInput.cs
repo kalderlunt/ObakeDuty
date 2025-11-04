@@ -57,7 +57,7 @@ namespace Player
         
         public override void OnNetworkSpawn()
         {
-            Debug.Log($"[PlayerInput] OnNetworkSpawn IsOwner={IsOwner} IsClient={IsClient} IsServer={IsServer} OwnerClientId={OwnerClientId} LocalClientId={NetworkManager.LocalClientId}");
+            //Debug.Log($"[PlayerInput] OnNetworkSpawn IsOwner={IsOwner} IsClient={IsClient} IsServer={IsServer} OwnerClientId={OwnerClientId} LocalClientId={NetworkManager.LocalClientId}");
             
             if (IsOwner)
             {
@@ -75,7 +75,7 @@ namespace Player
             }
             else
             {
-                Debug.Log($"[INPUT] Désactivé (non-owner). Obj={name} NetId={NetworkObjectId}");
+                //Debug.Log($"[INPUT] Désactivé (non-owner). Obj={name} NetId={NetworkObjectId}");
                 if (playerInput != null)
                 {
                     try

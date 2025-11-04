@@ -38,7 +38,7 @@ namespace Network.Server
             int players = NetworkManager.Singleton.ConnectedClientsList.Count;
             if (players <= 0 && Time.realtimeSinceStartup - lastActive > idleLimit)
             {
-                Debug.Log("[ROOM] timeout -> quit");
+                //Debug.Log("[ROOM] timeout -> quit");
                 Application.Quit();
             }
 #endif

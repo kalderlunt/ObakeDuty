@@ -13,10 +13,10 @@ namespace ObakeDuty.Network.Core
         private void Awake()
         {
 #if UNITY_SERVER
-            Debug.Log("[BOOTSTRAP] Starting in SERVER mode.");
+            //Debug.Log("[BOOTSTRAP] Starting in SERVER mode.");
             SceneManager.LoadScene(defaultScene);
 #else
-            Debug.Log("[BOOSTRAP] Starting in CLIENT/\EDITOR mode.");
+            //Debug.Log("[BOOSTRAP] Starting in CLIENT/EDITOR mode.");
 #endif
         }
     }

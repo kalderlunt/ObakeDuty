@@ -53,7 +53,8 @@ namespace ObakeDuty.Network
 
                 // 3) Rejoindre l’allocation Relay
                 JoinAllocation join = await RelayService.Instance.JoinAllocationAsync(joinCode);
-                if (verbose) Debug.Log($"[CLIENT] Relay join OK. Region={join.Region}");
+                if (verbose) 
+                    Debug.Log($"[CLIENT] Relay join OK. Region={join.Region}");
 
                 // 4) Configurer UnityTransport (client)
                 var transport = NetworkManager.Singleton.NetworkConfig.NetworkTransport as UnityTransport;

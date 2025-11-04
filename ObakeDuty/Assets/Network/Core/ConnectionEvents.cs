@@ -27,12 +27,12 @@ namespace ObakeDuty.Network.Core
         
         private void OnClientConnected(ulong clientId)
         {
-            Debug.Log($"[NETWORK] Client connected: {clientId}");
+            //Debug.Log($"[NETWORK] Client connected: {clientId}");
         }
         
         private void OnClientDisconnected(ulong clientId)
         {
-            Debug.Log($"[NETWORK] Client disconnected: {clientId}");
+            //Debug.Log($"[NETWORK] Client disconnected: {clientId}");
         }
     }
 }

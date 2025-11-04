@@ -43,7 +43,7 @@ namespace ServerLink
             if (Application.isBatchMode)
             {
                 transport.SetConnectionData("0.0.0.0", port, "0.0.0.0");
-                Debug.Log($"[Bootstrap] (Server) Listening on 0.0.0.0:{port}");
+                //Debug.Log($"[Bootstrap] (Server) Listening on 0.0.0.0:{port}");
                 //nm.StartServer();
                 //Debug.Log("[Bootstrap] Server started ✅");
             }
