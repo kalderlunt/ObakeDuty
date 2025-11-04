@@ -16,7 +16,7 @@ namespace ObakeDuty.Network.Core
             Debug.Log("[BOOTSTRAP] Starting in SERVER mode.");
             SceneManager.LoadScene(defaultScene);
 #else
-            Debug.Log("[BOOSTRAP] Starting in CLIENT/\EDITOR mode.");
+            Debug.Log("[BOOSTRAP] Starting in CLIENT/EDITOR mode.");
 #endif
         }
     }
