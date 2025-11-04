@@ -17,7 +17,7 @@ public class DedicatedBootstrap : MonoBehaviour
     private async void Start()
     { 
         Application.targetFrameRate = 60;
-        Debug.Log("[BOOT] Starting ObakeDuty dedicated server (Unity 6)");
+        //Debug.Log("[BOOT] Starting ObakeDuty dedicated server (Unity 6)");
 
         try
         {
@@ -33,7 +33,7 @@ public class DedicatedBootstrap : MonoBehaviour
             await UnityServices.InitializeAsync(init);
 
             await UnityServices.InitializeAsync(init);
-            Debug.Log("[BOOT] Unity Services initialized");
+            //Debug.Log("[BOOT] Unity Services initialized");
 
             // === Auth serveur : profil 'server' + anonyme ===
             // (SignInWithServerAsync a changé selon versions → on reste sur l’anonyme avec un profil dédié)
@@ -42,7 +42,7 @@ public class DedicatedBootstrap : MonoBehaviour
             {
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
             }
-            Debug.Log($"[BOOT] Authenticated as server profile. PlayerId={AuthenticationService.Instance.PlayerId}");
+            //Debug.Log($"[BOOT] Authenticated as server profile. PlayerId={AuthenticationService.Instance.PlayerId}");
 
             // === Création allocation Relay (host) ===
             const int maxPlayers = 8;
@@ -51,7 +51,7 @@ public class DedicatedBootstrap : MonoBehaviour
 
             // ===== IMPORTANT : afficher pour RoomManager =====
             Debug.Log($"JOIN_CODE:{joinCode}");
-            Debug.Log($"[BOOT] Relay allocation OK (JoinCode={joinCode}, RoomId={roomId})");
+            //Debug.Log($"[BOOT] Relay allocation OK (JoinCode={joinCode}, RoomId={roomId})");
 
             // === Config Transport NGO/UTP ===
             var transport = (UnityTransport)NetworkManager.Singleton.NetworkConfig.NetworkTransport;
@@ -71,7 +71,7 @@ public class DedicatedBootstrap : MonoBehaviour
                 return;
             }
 
-            Debug.Log("[BOOT] Server started and awaiting clients via Relay…");
+            //Debug.Log("[BOOT] Server started and awaiting clients via Relay…");
         }
         catch (Exception ex)
         {
@@ -120,6 +120,6 @@ public class DedicatedBootstrap : MonoBehaviour
         var url = "http://kalderlunt.ddns.net:58070/rooms";
         using var req = UnityEngine.Networking.UnityWebRequest.PostWwwForm(url, "");
         await req.SendWebRequest();
-        Debug.Log(req.downloadHandler.text);
+        //Debug.Log(req.downloadHandler.text);
     }
 }

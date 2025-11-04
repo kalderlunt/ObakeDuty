@@ -26,7 +26,7 @@ namespace Network.Server
             //utp.SetRelayServerData(new RelayServerData(alloc, "dtls"));
             RelayUtils.ConfigureTransportServer(utp, alloc);
 
-            Debug.Log($"[RELAY] JOIN_CODE={code}");
+            //Debug.Log($"[RELAY] JOIN_CODE={code}");
 
             if (!NetworkManager.Singleton.StartServer())
                 Debug.LogError("[RELAY] StartServer failed");

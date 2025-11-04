@@ -23,13 +23,16 @@ public class TempleGenerator : NetworkBehaviour
 
     public void Start()
     {
+        OnServerInitialized();
         NetworkManager.Singleton.OnServerStarted += OnServerInitialized;
     }
 
     public void OnServerInitialized()
     {
-        if (!IsServer) return;
-        Debug.Log("OnServerInitialized");
+        if (!IsServer) 
+            return;
+        
+        //Debug.Log("OnServerInitialized");
         
         wfcScript = GetComponent<WaveFunctionCollapseScript>();
         if (wfcScript == null)
@@ -95,7 +98,7 @@ public class TempleGenerator : NetworkBehaviour
                 
                 if (possibleNextSteps.Count == 0)
                 {
-                    Debug.Log("No possible steps found");
+                    //Debug.Log("No possible steps found");
                     break; // No more possible steps
                 }
                 
@@ -202,7 +205,7 @@ public class TempleGenerator : NetworkBehaviour
 
                 if (cell == null)
                 {
-                    Debug.Log("Skipping null cell at " + i + "," + j);
+                    //Debug.Log("Skipping null cell at " + i + "," + j);
                     continue;
                 }
 
@@ -211,7 +214,7 @@ public class TempleGenerator : NetworkBehaviour
                 SO_Room SOroom;
                 if (wfcScript.rooms.Count <= cell.roomID)
                 {
-                    Debug.LogError("Invalid roomID " + cell.roomID + " at cell " + i + "," + j);
+                    //Debug.LogError("Invalid roomID " + cell.roomID + " at cell " + i + "," + j);
                     continue;
                 }
 
@@ -249,13 +252,13 @@ public class TempleGenerator : NetworkBehaviour
                                 doorPos = Vector3.left / 2.0f;
                                 break;
                             default:
-                                Debug.LogError("How ?");
+                                //Debug.LogError("How ?");
                                 break;
                         }
                         
                         if (doorLocations.Contains(doorPos * roomSize + roomPosition))
                         {
-                            Debug.Log("Skipping door at " + (doorPos.x * roomSize + roomPosition.x) + ";" + (doorPos.z * roomSize + roomPosition.z));
+                            //Debug.Log("Skipping door at " + (doorPos.x * roomSize + roomPosition.x) + ";" + (doorPos.z * roomSize + roomPosition.z));
                             continue;
                         }
 
@@ -283,14 +286,14 @@ public class TempleGenerator : NetworkBehaviour
             }
         }
         
-        Debug.Log("Checking for initialization..."); 
+        //Debug.Log("Checking for initialization..."); 
         if (isInitialized) return;
         isInitialized = true;
         
-        Debug.Log("initializing temple rooms..."); 
+        //Debug.Log("initializing temple rooms..."); 
         if (cellData == null) return;
         
-        Debug.Log("Grid received with " + cellData.Length + " cells.");
+        //Debug.Log("Grid received with " + cellData.Length + " cells.");
         
         for (int i = 0; i < rows; i++)
         {
@@ -300,7 +303,7 @@ public class TempleGenerator : NetworkBehaviour
                 
                 if (cell == null)
                 {
-                    Debug.Log("Skipping null cell at " + i + "," + j); 
+                    //Debug.Log("Skipping null cell at " + i + "," + j); 
                     continue;
                 }
                 
@@ -326,7 +329,7 @@ public class TempleGenerator : NetworkBehaviour
                 
                 if (SOroom.prefab.Count == 0)
                 {
-                    Debug.Log("Skipping cell at " + i + "," + j + " due to empty prefab list.");
+                    //Debug.Log("Skipping cell at " + i + "," + j + " due to empty prefab list.");
                     continue;
                 }
 

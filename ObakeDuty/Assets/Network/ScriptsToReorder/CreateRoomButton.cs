@@ -32,9 +32,9 @@ namespace ObakeDuty.Network
         [Header("Options")]
         [Tooltip("Active des logs détaillés dans la console.")]
         [SerializeField] private bool verboseLogs = true;
-
-        [Tooltip("Active/force DTLS (UDP chiffré). Si false: UDP clair.")]
-        [SerializeField] private bool useDtls = true;
+        
+        //[Tooltip("Active/force DTLS (UDP chiffré). Si false: UDP clair.")]
+        //[SerializeField] private bool useDtls = true;
 
         bool isBusy;
 
@@ -63,10 +63,14 @@ namespace ObakeDuty.Network
                     await AuthenticationService.Instance.SignInAnonymouslyAsync();
 
                 // 3) Créer une allocation Relay (10 clients max)
-                Allocation alloc = await RelayService.Instance.CreateAllocationAsync(maxConnections: 10);
+                Allocation alloc = await RelayService.Instance.CreateAllocationAsync(maxConnections: 4);
                 string joinCode = await RelayService.Instance.GetJoinCodeAsync(alloc.AllocationId);
-                if (isBusy) Debug.Log("[HOST] JoinCode = " + joinCode);
-                if (joinCodeText) joinCodeText.text = "Join: " + joinCode;
+                
+                if (isBusy)
+                    Debug.Log("[HOST] JoinCode = " + joinCode);
+                
+                if (joinCodeText)
+                    joinCodeText.text = "Join: " + joinCode;
 
                 // 4) Configurer UnityTransport avec l’allocation
                 var transport = NetworkManager.Singleton.NetworkConfig.NetworkTransport as UnityTransport;

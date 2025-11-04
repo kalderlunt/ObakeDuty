@@ -81,7 +81,7 @@ public class WaveFunctionCollapseScript : MonoBehaviour
 
             if (cell.collapsed)
             {
-                Debug.Log("Already collapsed cell in nextCollapse, skipping");
+                //Debug.Log("Already collapsed cell in nextCollapse, skipping");
                 continue;
             }
             

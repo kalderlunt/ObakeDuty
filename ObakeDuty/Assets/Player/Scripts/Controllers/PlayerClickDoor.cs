@@ -11,7 +11,7 @@ public class PlayerClickDoor : NetworkBehaviour
     {
         if (!IsOwner) return;
         
-        Debug.Log("[PlayerClickDoor] DoorZoneEnter");
+        //Debug.Log("[PlayerClickDoor] DoorZoneEnter");
         
         canClickDoor = true;
     }
@@ -20,13 +20,13 @@ public class PlayerClickDoor : NetworkBehaviour
     {
         if (!IsOwner) return;
         
-        Debug.Log("[PlayerClickDoor] DoorZoneExit");
+        //Debug.Log("[PlayerClickDoor] DoorZoneExit");
         canClickDoor = false;
     }
     
     public void TryClick()
     {
-        Debug.Log("[PlayerClickDoor] TryClick");
+        //Debug.Log("[PlayerClickDoor] TryClick");
 
         if (!canClickDoor) return;
         

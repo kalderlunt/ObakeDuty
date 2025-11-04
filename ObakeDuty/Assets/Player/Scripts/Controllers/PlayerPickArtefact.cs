@@ -29,7 +29,7 @@ public class PlayerPickArtefact : PlayerController
     {
         if (!IsOwner) return;
         
-        Debug.Log("[PlayerPickArtefact] ArtefactZoneEnter");
+        //Debug.Log("[PlayerPickArtefact] ArtefactZoneEnter");
         
         canPickupArtefact = true;
     }
@@ -38,7 +38,7 @@ public class PlayerPickArtefact : PlayerController
     {
         if (!IsOwner) return;
         
-        Debug.Log("[PlayerPickArtefact] ArtefactZoneExit");
+        //Debug.Log("[PlayerPickArtefact] ArtefactZoneExit");
         
         onArtefactPicked = null;
         TryPickup(false);
@@ -64,7 +64,7 @@ public class PlayerPickArtefact : PlayerController
     
     public void TryPickup(bool state)
     {
-        Debug.Log("[PlayerPickArtefact] TryPickup : " + state);
+        //Debug.Log("[PlayerPickArtefact] TryPickup : " + state);
         
         // Implement artefact pickup logic here
         if (!hasArtefact.Value && canPickupArtefact && state)

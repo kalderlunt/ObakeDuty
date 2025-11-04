@@ -17,7 +17,7 @@ public class DoorScript : NetworkBehaviour
 
     public void Start()
     {
-        Debug.Log("Door Start");
+        //Debug.Log("Door Start");
         triggerZone.GetComponent<TriggerRelay>().onTriggerEnter += OnTriggerEnter;
         triggerZone.GetComponent<TriggerRelay>().onTriggerExit += OnTriggerExit;
         isOpen.OnValueChanged += DoAnimation;
@@ -25,7 +25,7 @@ public class DoorScript : NetworkBehaviour
 
     public void OnTriggerEnter(Collider other)
     {
-        Debug.Log("Door OnTriggerEnter");
+        //Debug.Log("Door OnTriggerEnter");
         DoorRelay relay = other.GetComponent<DoorRelay>();
 
         if (relay == null) return;
@@ -42,7 +42,7 @@ public class DoorScript : NetworkBehaviour
     
     public void OnTriggerExit(Collider other)
     {
-        Debug.Log("Door OnTriggerExit");
+        //Debug.Log("Door OnTriggerExit");
         DoorRelay relay = other.GetComponent<DoorRelay>();
 
         if (relay == null) return;
