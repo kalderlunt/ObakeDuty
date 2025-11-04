@@ -339,6 +339,7 @@ public class TempleGenerator : NetworkBehaviour
                 room.transform.localPosition = position;
                 room.transform.localRotation = rotation;
                 room.GetComponent<NetworkObject>().Spawn();
+                room.GetComponent<NetworkObject>().TrySetParent(transform);
                 
                 foreach (DoorData data in cell.doorDatas)
                 {
@@ -347,6 +348,7 @@ public class TempleGenerator : NetworkBehaviour
                     door.transform.Rotate(data.rotation);
 
                     door.GetComponent<NetworkObject>().Spawn();
+                    door.GetComponent<NetworkObject>().TrySetParent(room.transform);
                 }
             
                 RoomScript roomScript = room.GetComponent<RoomScript>();
