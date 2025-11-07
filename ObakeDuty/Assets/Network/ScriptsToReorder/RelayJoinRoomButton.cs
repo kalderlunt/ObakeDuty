@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace ObakeDuty.Network
 {
-    public class RelayJoinButton : MonoBehaviour
+    public class RelayJoinRoomButton : MonoBehaviour
     {
         [Header("UI")] [SerializeField] private TMP_InputField joinCodeInput; // saisis le code reçu du host
         [SerializeField] private TMP_Text status; // optionnel

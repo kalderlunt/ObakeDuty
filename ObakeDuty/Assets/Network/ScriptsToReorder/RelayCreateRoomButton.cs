@@ -15,7 +15,7 @@ using UnityEngine.Networking;
 namespace ObakeDuty.Network
 {
     [DisallowMultipleComponent]
-    public class CreateRoomButton : MonoBehaviour
+    public class RelayCreateRoomButton : MonoBehaviour
     {
         [Header("RoomManager API")]
         [Tooltip("Base URL du RoomManager (HTTPS). Ex: https://kalderlunt.ddns.net:58070")]
@@ -25,10 +25,15 @@ namespace ObakeDuty.Network
         [Tooltip("Nom d'environnement UGS (ex: production, development). Laisse vide pour prendre UGS_ENV_ID (env var) ou 'production'.")]
         [SerializeField] private string ugsEnvironmentOverride = "";
 
-        [Header("UI (optionnel)")]
+        [Header("UI")]
         [Tooltip("Si présent, le JoinCode sera affiché ici.")]
         [SerializeField] private TMP_Text joinCodeText;
-
+        
+        
+        [SerializeField] private GameObject parentButtonsMenu;
+        [SerializeField] private GameObject parentTextPlayerReady;
+        
+        
         [Header("Options")]
         [Tooltip("Active des logs détaillés dans la console.")]
         [SerializeField] private bool verboseLogs = true;
@@ -38,11 +43,21 @@ namespace ObakeDuty.Network
 
         bool isBusy;
 
+        private void Awake()
+        {
+            parentButtonsMenu.SetActive(true);
+            parentTextPlayerReady.SetActive(false);
+        }
+
         // Bouton UI → OnClick
         public void OnClickCreateRoom()
         {
             if (isBusy) 
                 return;
+            
+            
+            parentButtonsMenu.SetActive(false);
+            parentTextPlayerReady.SetActive(true);
             
             _ = ClickCreateHost();
         }
