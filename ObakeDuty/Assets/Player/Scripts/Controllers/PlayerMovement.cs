@@ -26,7 +26,7 @@ namespace Player
             rb = rigidbody;
         }
         
-        private void Update()
+        private void FixedUpdate()
         {
             if (!IsOwner)
                 return;
@@ -46,7 +46,7 @@ namespace Player
             
             float speed = isSprinting ? config.moveSpeed * config.multiplierSprint : config.moveSpeed;
 
-            Vector3 horiz = inputDir.sqrMagnitude > 0.001f ? inputDir.normalized * (speed * 100 * Time.deltaTime) : Vector3.zero;
+            Vector3 horiz = inputDir.sqrMagnitude > 0.001f ? inputDir.normalized * (speed * 100 * Time.fixedDeltaTime) : Vector3.zero;
             
             Vector3 v = rb.linearVelocity;
             v.x = horiz.x;
