@@ -108,6 +108,10 @@ namespace ObakeDuty.Network
                 if (!NetworkManager.Singleton.StartHost())
                 {
                     Debug.LogError("[HOST] StartHost a échoué.");
+                    
+                    parentButtonsMenu.SetActive(true);
+                    parentTextPlayerReady.SetActive(false);
+                    
                     return;
                 }
                 
@@ -117,10 +121,16 @@ namespace ObakeDuty.Network
             catch (RequestFailedException rfe)
             {
                 Debug.LogError($"[HOST][UGS] {rfe.ErrorCode} - {rfe.Message}");
+                
+                parentButtonsMenu.SetActive(true);
+                parentTextPlayerReady.SetActive(false);
             }
             catch (Exception ex)
             {
                 Debug.LogError("[HOST] " + ex);
+                
+                parentButtonsMenu.SetActive(true);
+                parentTextPlayerReady.SetActive(false);
             }
             finally
             {

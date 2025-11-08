@@ -13,31 +13,43 @@ namespace ObakeDuty.Network
 {
     public class RelayJoinRoomButton : MonoBehaviour
     {
-        [Header("UI")] [SerializeField] private TMP_InputField joinCodeInput; // saisis le code reçu du host
+        [Header("UI")] 
+        [SerializeField] private TMP_InputField joinCodeInput; // saisis le code reçu du host
         [SerializeField] private TMP_Text status; // optionnel
         [SerializeField] private bool verbose = true;
-
+        
+        [SerializeField] private GameObject parentButtonsMenu;
+        [SerializeField] private GameObject parentTextPlayerReady;
+        
+        
         bool isBusy;
         public void OnClickJoinRoom()
         {
             if (isBusy) 
                 return;
             
-            ClickJoin();
+            parentButtonsMenu.SetActive(false);
+            parentTextPlayerReady.SetActive(true);
+            
+            _ = ClickJoin();
         }
         
-        private async void ClickJoin()
+        private async Task ClickJoin()
         {
             if (isBusy) return;
             isBusy = true;
             
             Debug.Log("[CLIENT] ClickJoin démarré.");
             
+            
             try
             {
                 string joinCode = (joinCodeInput ? joinCodeInput.text : "").Trim();
                 if (string.IsNullOrEmpty(joinCode))
                 {
+                    parentButtonsMenu.SetActive(true);
+                    parentTextPlayerReady.SetActive(false);
+                    
                     LogError("JoinCode vide.");
                     SetStatus("JoinCode vide.");
                     return;
@@ -60,6 +72,9 @@ namespace ObakeDuty.Network
                 var transport = NetworkManager.Singleton.NetworkConfig.NetworkTransport as UnityTransport;
                 if (transport == null)
                 {
+                    parentButtonsMenu.SetActive(true);
+                    parentTextPlayerReady.SetActive(false);
+                    
                     LogError("UnityTransport introuvable sur le NetworkManager.");
                     SetStatus("Transport manquant.");
                     return;
@@ -78,21 +93,32 @@ namespace ObakeDuty.Network
                 // 5) Démarrer le client
                 if (!NetworkManager.Singleton.StartClient())
                 {
+                    parentButtonsMenu.SetActive(true);
+                    parentTextPlayerReady.SetActive(false);
+                    
                     LogError("StartClient a échoué.");
                     SetStatus("Connexion échouée.");
                     return;
                 }
 
                 SetStatus("Connexion en cours…");
-                if (verbose) SetStatus("Client démarré, connexion via Relay…");
+                
+                if (verbose)
+                    SetStatus("Client démarré, connexion via Relay…");
             }
             catch (RequestFailedException rfe)
             {
+                parentButtonsMenu.SetActive(true);
+                parentTextPlayerReady.SetActive(false);
+                
                 LogError($"[CLIENT][UGS] {rfe.ErrorCode} - {rfe.Message}");
                 SetStatus($"UGS: {rfe.ErrorCode}");
             }
             catch (Exception ex)
             {
+                parentButtonsMenu.SetActive(true);
+                parentTextPlayerReady.SetActive(false);
+                
                 LogError("[CLIENT] " + ex);
                 SetStatus("Erreur client.");
             }
