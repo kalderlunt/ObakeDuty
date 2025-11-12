@@ -1,0 +1,1 @@
+Types utilisés des deux côtés
